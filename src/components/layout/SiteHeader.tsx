@@ -1,0 +1,236 @@
+'use client'
+
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Menu } from 'lucide-react'
+import { NAV_ITEMS, SITE } from '@/lib/site'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from '@/components/ui/navigation-menu'
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+const aboutItem = NAV_ITEMS.find((item) => item.href === '/about')
+const careersItem = NAV_ITEMS.find((item) => item.href === '/careers')
+const servicesItem = NAV_ITEMS.find((item) => item.href === '/services')
+
+export function SiteHeader() {
+  const pathname = usePathname()
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-md">
+      <div className="container-page flex h-16 items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-label={`${SITE.name} home`}
+        >
+          <Image
+            src="/logo.png"
+            alt="RMC logo"
+            width={30}
+            height={33}
+            priority
+            className="h-8 w-auto shrink-0"
+          />
+          <span className="truncate text-sm font-semibold tracking-tight sm:text-base">
+            {SITE.name}
+          </span>
+        </Link>
+
+        <nav aria-label="Primary navigation" className="hidden lg:block">
+          <NavigationMenu>
+            <NavigationMenuList className="gap-1">
+              {aboutItem && (
+                <NavigationMenuItem>
+                  <NavigationMenuLink asChild>
+                    <Link
+                      href={aboutItem.href}
+                      className={cn(
+                        'px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
+                        isActive(pathname, aboutItem.href) && 'text-foreground'
+                      )}
+                      aria-current={isActive(pathname, aboutItem.href) ? 'page' : undefined}
+                    >
+                      {aboutItem.label}
+                    </Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              )}
+
+              {servicesItem?.children && (
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger
+                    className={cn(
+                      'px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
+                      isActive(pathname, servicesItem.href) && 'text-foreground'
+                    )}
+                  >
+                    {servicesItem.label}
+                  </NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <div className="w-[min(20rem,calc(100vw-2rem))] p-2">
+                      <NavigationMenuLink asChild>
+                        <Link
+                          href={servicesItem.href}
+                          className="flex items-center justify-between px-3 py-2 text-sm font-semibold text-foreground"
+                        >
+                          All services
+                          <span aria-hidden="true" className="text-primary">
+                            &rarr;
+                          </span>
+                        </Link>
+                      </NavigationMenuLink>
+                      <div className="mt-1 grid gap-0.5">
+                        {servicesItem.children.map((child) => (
+                          <NavigationMenuLink asChild key={child.href}>
+                            <Link
+                              href={child.href}
+                              className="px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+                            >
+                              {child.label}
+                            </Link>
+                          </NavigationMenuLink>
+                        ))}
+                      </div>
+                    </div>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+              )}
+
+              {careersItem && (
+                <NavigationMenuItem>
+                  <NavigationMenuLink asChild>
+                    <Link
+                      href={careersItem.href}
+                      className={cn(
+                        'px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
+                        isActive(pathname, careersItem.href) && 'text-foreground'
+                      )}
+                      aria-current={isActive(pathname, careersItem.href) ? 'page' : undefined}
+                    >
+                      {careersItem.label}
+                    </Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              )}
+            </NavigationMenuList>
+          </NavigationMenu>
+        </nav>
+
+        <div className="flex items-center gap-1.5">
+          <Button asChild className="hidden h-9 px-4 sm:inline-flex">
+            <Link href="/contact" prefetch={false}>
+              Contact us
+            </Link>
+          </Button>
+
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-9 lg:hidden"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[min(88vw,22rem)] gap-0 p-0">
+              <SheetHeader className="border-b border-border p-6 text-left">
+                <SheetTitle>Menu</SheetTitle>
+                <SheetDescription>Navigate {SITE.name}.</SheetDescription>
+              </SheetHeader>
+
+              <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
+                <SheetClose asChild>
+                  <Link
+                    href="/"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted"
+                  >
+                    Home
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link
+                    href="/about"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted"
+                  >
+                    About
+                  </Link>
+                </SheetClose>
+
+                <p className="mt-3 px-3 pt-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Services
+                </p>
+                <SheetClose asChild>
+                  <Link
+                    href="/services"
+                    className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
+                  >
+                    All services
+                  </Link>
+                </SheetClose>
+                {servicesItem?.children?.map((child) => (
+                  <SheetClose asChild key={child.href}>
+                    <Link
+                      href={child.href}
+                      className="rounded-lg py-2 pr-3 pl-6 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      {child.label}
+                    </Link>
+                  </SheetClose>
+                ))}
+
+                <SheetClose asChild>
+                  <Link
+                    href="/careers"
+                    className="mt-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted"
+                  >
+                    Careers
+                  </Link>
+                </SheetClose>
+              </div>
+
+              <SheetFooter className="border-t border-border p-4">
+                <SheetClose asChild>
+                  <Button asChild className="w-full">
+                    <Link href="/contact" prefetch={false}>
+                      Contact us
+                    </Link>
+                  </Button>
+                </SheetClose>
+                <a
+                  href={SITE.phoneHref}
+                  className="text-center text-sm text-muted-foreground hover:text-foreground"
+                >
+                  {SITE.phone}
+                </a>
+              </SheetFooter>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  )
+}

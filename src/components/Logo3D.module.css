@@ -1,0 +1,156 @@
+.stage {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 540 / 552;
+  margin-inline: auto;
+  perspective: 1200px;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.rig {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: absolute;
+  inset: 0;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease-out;
+}
+
+.float {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: float 8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: spin 26s linear infinite;
+  will-change: transform;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  backface-visibility: visible;
+}
+
+.glow {
+  position: absolute;
+  top: 12%;
+  right: 4%;
+  bottom: 12%;
+  left: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 169, 106, 0.34), transparent 66%);
+  filter: blur(34px);
+  animation: glow-pulse 6s ease-in-out infinite alternate;
+}
+
+.shadow {
+  position: absolute;
+  right: 17%;
+  bottom: -9%;
+  left: 17%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
+  filter: blur(9px);
+  animation: shadow-breathe 13s ease-in-out infinite;
+}
+
+.stage[data-active='false'] .float,
+.stage[data-active='false'] .spin,
+.stage[data-active='false'] .glow,
+.stage[data-active='false'] .shadow {
+  animation-play-state: paused;
+}
+
+.stage[data-reduced='true'] .float,
+.stage[data-reduced='true'] .spin,
+.stage[data-reduced='true'] .glow,
+.stage[data-reduced='true'] .shadow {
+  animation: none;
+}
+
+.stage[data-reduced='true'] .rig {
+  transform: none;
+  transition: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes float {
+  from {
+    transform: translateY(-9px) rotateX(4deg);
+  }
+  to {
+    transform: translateY(11px) rotateX(-4deg);
+  }
+}
+
+@keyframes glow-pulse {
+  to {
+    opacity: 0.62;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes shadow-breathe {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.55);
+  }
+}
+
+@media (max-width: 1023px) {
+  .stage {
+    width: min(66vw, 330px);
+  }
+}
+
+@media (max-width: 480px) {
+  .stage {
+    width: min(72vw, 300px);
+  }
+
+  .glow {
+    filter: blur(26px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .spin,
+  .glow,
+  .shadow {
+    animation: none;
+  }
+
+  .rig {
+    transform: none;
+    transition: none;
+  }
+}

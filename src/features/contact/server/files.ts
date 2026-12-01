@@ -1,0 +1,131 @@
+import 'server-only'
+import {
+  ALLOWED_EXTENSIONS,
+  MAX_FILE_SIZE,
+  MAX_FILES,
+  MIME_BY_EXTENSION,
+  type AllowedExtension,
+} from '@/features/contact/constants'
+
+export type ValidatedFile = {
+  displayName: string
+  storageName: string
+  extension: AllowedExtension
+  mimeType: string
+  size: number
+  buffer: Buffer
+}
+
+export type FileValidationResult =
+  | { ok: true; files: ValidatedFile[] }
+  | { ok: false; message: string }
+
+const OLE_SIGNATURE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
+
+function extensionOf(filename: string): string {
+  return filename.split('.').pop()?.toLowerCase() ?? ''
+}
+
+function sanitizeBaseName(filename: string): string {
+  const base = filename.replace(/\\/g, '/').split('/').pop() ?? 'file'
+  return base
+    .normalize('NFKD')
+    .replace(/[^\w.\- ]+/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/\.{2,}/g, '.')
+    .replace(/^[.-]+/, '')
+}
+
+function namesForFile(filename: string, extension: AllowedExtension) {
+  const safe = sanitizeBaseName(filename) || `file.${extension}`
+  const suffix = `.${extension}`
+  const stem = safe.toLowerCase().endsWith(suffix)
+    ? safe.slice(0, -suffix.length)
+    : safe.replace(/\.[^.]+$/, '')
+  const cleanStem = (stem || 'file').slice(0, 80)
+  return {
+    displayName: `${cleanStem}${suffix}`.slice(0, 120),
+    storageName: `${cleanStem}${suffix}`.slice(0, 120),
+  }
+}
+
+function hasExpectedMagic(extension: AllowedExtension, buffer: Buffer): boolean {
+  if (extension === 'pdf') {
+    return buffer.subarray(0, 5).toString('latin1') === '%PDF-'
+  }
+
+  if (extension === 'doc') {
+    return buffer.subarray(0, 8).equals(OLE_SIGNATURE)
+  }
+
+  return (
+    buffer.length >= 4 &&
+    buffer[0] === 0x50 &&
+    buffer[1] === 0x4b &&
+    buffer[2] === 0x03 &&
+    buffer[3] === 0x04 &&
+    buffer.includes('[Content_Types].xml') &&
+    buffer.includes('word/')
+  )
+}
+
+export async function validateUploadedFiles(files: File[]): Promise<FileValidationResult> {
+  const nonEmpty = files.filter((file) => file.size > 0 || file.name.length > 0)
+
+  if (nonEmpty.length > MAX_FILES) {
+    return { ok: false, message: `Please upload no more than ${MAX_FILES} files.` }
+  }
+
+  const validated: ValidatedFile[] = []
+
+  for (const file of nonEmpty) {
+    if (file.size === 0) {
+      return { ok: false, message: 'One of the selected files is empty.' }
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      return { ok: false, message: 'Each file must be 10 MB or smaller.' }
+    }
+
+    const extension = extensionOf(file.name)
+    if (!ALLOWED_EXTENSIONS.includes(extension as AllowedExtension)) {
+      return { ok: false, message: 'Only PDF, DOC, or DOCX files can be uploaded.' }
+    }
+
+    const allowedExtension = extension as AllowedExtension
+    const canonicalMime = MIME_BY_EXTENSION[allowedExtension]
+    const providedMime = file.type.toLowerCase()
+    if (
+      providedMime &&
+      providedMime !== 'application/octet-stream' &&
+      providedMime !== canonicalMime
+    ) {
+      return { ok: false, message: 'One of the selected files does not match its file type.' }
+    }
+
+    let buffer: Buffer
+    try {
+      buffer = Buffer.from(await file.arrayBuffer())
+    } catch {
+      return { ok: false, message: 'One of the selected files could not be read.' }
+    }
+
+    if (!hasExpectedMagic(allowedExtension, buffer)) {
+      return {
+        ok: false,
+        message: 'One of the selected files does not appear to be a valid PDF, DOC, or DOCX file.',
+      }
+    }
+
+    const names = namesForFile(file.name, allowedExtension)
+    validated.push({
+      displayName: names.displayName,
+      storageName: names.storageName,
+      extension: allowedExtension,
+      mimeType: canonicalMime,
+      size: buffer.length,
+      buffer,
+    })
+  }
+
+  return { ok: true, files: validated }
+}
