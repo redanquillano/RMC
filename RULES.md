@@ -1,6 +1,6 @@
 # RULES.md
 
-**Stack:** Next.js + Supabase
+**Stack:** Next.js
 **Platform:** web
 
 > This file is a **lazy index** — `concern → playbook §`.
@@ -11,53 +11,50 @@
 
 ## Always-on Invariants
 
-| Concern               | Playbook                                        | Section                          |
-| --------------------- | ----------------------------------------------- | -------------------------------- |
-| `accessibility`       | `playbooks/universal\accessibility.md`          | Semantic Structure               |
-| `accessibility`       | `playbooks/universal\accessibility.md`          | Keyboard and Focus               |
-| `accessibility`       | `playbooks/universal\accessibility.md`          | Forms and Authentication         |
-| `accessibility`       | `playbooks/universal\accessibility.md`          | Accessibility Testing            |
-| `naming`              | `playbooks/universal\coding-rules.md`           | Naming                           |
-| `naming`              | `playbooks/universal\coding-rules.md`           | Functions                        |
-| `naming`              | `playbooks/universal\coding-rules.md`           | Imports                          |
-| `naming`              | `playbooks/universal\coding-rules.md`           | Constants                        |
-| `no-debug`            | `playbooks/universal\coding-rules.md`           | No Debug Code in Commits         |
-| `no-debug`            | `playbooks/universal\coding-rules.md`           | One Thing Per File               |
-| `errors`              | `playbooks/universal\error-handling.md`         | Error Contract                   |
-| `errors`              | `playbooks/universal\error-handling.md`         | Boundary Handling                |
-| `errors`              | `playbooks/universal\error-handling.md`         | Security Rules for Errors        |
-| `git`                 | `playbooks/universal\git-conventions.md`        | Branch Structure                 |
-| `git`                 | `playbooks/universal\git-conventions.md`        | Commit Convention                |
-| `git`                 | `playbooks/universal\git-conventions.md`        | Daily Workflow                   |
-| `observability`       | `playbooks/universal\observability.md`          | Structured Events                |
-| `observability`       | `playbooks/universal\observability.md`          | Health and Readiness             |
-| `observability`       | `playbooks/universal\observability.md`          | Errors and Traces                |
-| `security-boundaries` | `playbooks/universal\security.md`               | Trust Boundaries                 |
-| `security-boundaries` | `playbooks/universal\security.md`               | Authentication and Authorization |
-| `secret-safety`       | `playbooks/universal\security.md`               | Secrets and Data                 |
-| `secret-safety`       | `playbooks/universal\security.md`               | Failure Safety                   |
-| `typescript-strict`   | `playbooks/universal\typescript.md`             | Strict Mode — Always On          |
-| `typescript-strict`   | `playbooks/universal\typescript.md`             | Type vs Interface                |
-| `web-platform`        | `playbooks/platform/web.md`                     | Browser Boundary                 |
-| `web-platform`        | `playbooks/platform/web.md`                     | Navigation and Accessibility     |
-| `architecture`        | `playbooks/stack/nextjs/architecture.md`        | Profiles                         |
-| `architecture`        | `playbooks/stack/nextjs/architecture.md`        | Dependency Direction             |
-| `structure`           | `playbooks/stack/nextjs/structure.md`           | Feature Ownership                |
-| `structure`           | `playbooks/stack/nextjs/structure.md`           | Backend-Specific Boundaries      |
-| `runtime`             | `playbooks/stack/nextjs/runtime.md`             | Server and Client                |
-| `runtime`             | `playbooks/stack/nextjs/runtime.md`             | Caching and Mutations            |
-| `stack-security`      | `playbooks/stack/nextjs/security.md`            | Authorization                    |
-| `stack-security`      | `playbooks/stack/nextjs/security.md`            | Sessions                         |
-| `stack-testing`       | `playbooks/stack/nextjs/testing.md`             | Test Layers                      |
-| `supabase-runtime`    | `playbooks/capabilities/supabase/migrations.md` | Local and Hosted Flow            |
-| `rls`                 | `playbooks/capabilities/supabase/rls.md`        | Grants and Policies              |
-| `supabase-next`       | `playbooks/capabilities/supabase/nextjs.md`     | Clients and Proxy                |
-| `styling`             | `playbooks/styling/tailwind-extensions.md`      | Responsive — Mobile First Always |
-| `makefile`            | `playbooks/devops\makefile.md`                  | Core Rules                       |
-| `ci`                  | `playbooks/capabilities\ci\github-actions.md`   | Frontend CI                      |
-| `ci`                  | `playbooks/capabilities\ci\github-actions.md`   | Backend CI (Spring Boot)         |
-| `ci`                  | `playbooks/capabilities\ci\github-actions.md`   | Next.js CI                       |
-| `pr`                  | `playbooks/devops\pr-template.md`               | Template                         |
+| Concern               | Playbook                                      | Section                          |
+| --------------------- | --------------------------------------------- | -------------------------------- |
+| `accessibility`       | `playbooks/universal\accessibility.md`        | Semantic Structure               |
+| `accessibility`       | `playbooks/universal\accessibility.md`        | Keyboard and Focus               |
+| `accessibility`       | `playbooks/universal\accessibility.md`        | Forms and Authentication         |
+| `accessibility`       | `playbooks/universal\accessibility.md`        | Accessibility Testing            |
+| `naming`              | `playbooks/universal\coding-rules.md`         | Naming                           |
+| `naming`              | `playbooks/universal\coding-rules.md`         | Functions                        |
+| `naming`              | `playbooks/universal\coding-rules.md`         | Imports                          |
+| `naming`              | `playbooks/universal\coding-rules.md`         | Constants                        |
+| `no-debug`            | `playbooks/universal\coding-rules.md`         | No Debug Code in Commits         |
+| `no-debug`            | `playbooks/universal\coding-rules.md`         | One Thing Per File               |
+| `errors`              | `playbooks/universal\error-handling.md`       | Error Contract                   |
+| `errors`              | `playbooks/universal\error-handling.md`       | Boundary Handling                |
+| `errors`              | `playbooks/universal\error-handling.md`       | Security Rules for Errors        |
+| `git`                 | `playbooks/universal\git-conventions.md`      | Branch Structure                 |
+| `git`                 | `playbooks/universal\git-conventions.md`      | Commit Convention                |
+| `git`                 | `playbooks/universal\git-conventions.md`      | Daily Workflow                   |
+| `observability`       | `playbooks/universal\observability.md`        | Structured Events                |
+| `observability`       | `playbooks/universal\observability.md`        | Health and Readiness             |
+| `observability`       | `playbooks/universal\observability.md`        | Errors and Traces                |
+| `security-boundaries` | `playbooks/universal\security.md`             | Trust Boundaries                 |
+| `security-boundaries` | `playbooks/universal\security.md`             | Authentication and Authorization |
+| `secret-safety`       | `playbooks/universal\security.md`             | Secrets and Data                 |
+| `secret-safety`       | `playbooks/universal\security.md`             | Failure Safety                   |
+| `typescript-strict`   | `playbooks/universal\typescript.md`           | Strict Mode — Always On          |
+| `typescript-strict`   | `playbooks/universal\typescript.md`           | Type vs Interface                |
+| `web-platform`        | `playbooks/platform/web.md`                   | Browser Boundary                 |
+| `web-platform`        | `playbooks/platform/web.md`                   | Navigation and Accessibility     |
+| `architecture`        | `playbooks/stack/nextjs/architecture.md`      | Profiles                         |
+| `architecture`        | `playbooks/stack/nextjs/architecture.md`      | Dependency Direction             |
+| `structure`           | `playbooks/stack/nextjs/structure.md`         | Feature Ownership                |
+| `structure`           | `playbooks/stack/nextjs/structure.md`         | Backend-Specific Boundaries      |
+| `runtime`             | `playbooks/stack/nextjs/runtime.md`           | Server and Client                |
+| `runtime`             | `playbooks/stack/nextjs/runtime.md`           | Caching and Mutations            |
+| `stack-security`      | `playbooks/stack/nextjs/security.md`          | Authorization                    |
+| `stack-security`      | `playbooks/stack/nextjs/security.md`          | Sessions                         |
+| `stack-testing`       | `playbooks/stack/nextjs/testing.md`           | Test Layers                      |
+| `styling`             | `playbooks/styling/tailwind-extensions.md`    | Responsive — Mobile First Always |
+| `makefile`            | `playbooks/devops\makefile.md`                | Core Rules                       |
+| `ci`                  | `playbooks/capabilities\ci\github-actions.md` | Frontend CI                      |
+| `ci`                  | `playbooks/capabilities\ci\github-actions.md` | Backend CI (Spring Boot)         |
+| `ci`                  | `playbooks/capabilities\ci\github-actions.md` | Next.js CI                       |
+| `pr`                  | `playbooks/devops\pr-template.md`             | Template                         |
 
 ---
 

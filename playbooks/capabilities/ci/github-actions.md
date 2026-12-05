@@ -41,7 +41,7 @@ Unit/MVC tests use the generated H2 test configuration and do not need invented 
 
 ## Next.js CI
 
-Next.js validates lint, types, selected tests, and `next build`. Supabase SSR builds receive only the public project URL and publishable key. Other Next.js backends do not receive placeholder Supabase values.
+Next.js validates lint, types, selected tests, and `next build`. Build steps receive only the public values the application actually consumes. Do not inject placeholder secrets or credentials that the app does not need.
 
 When full testing is selected, Playwright starts the generated development server. Give that step the same required public build/runtime values as the application build and keep test accounts/data isolated from production.
 

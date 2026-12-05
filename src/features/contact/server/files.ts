@@ -3,13 +3,13 @@ import {
   ALLOWED_EXTENSIONS,
   MAX_FILE_SIZE,
   MAX_FILES,
+  MAX_TOTAL_FILE_SIZE,
   MIME_BY_EXTENSION,
   type AllowedExtension,
 } from '@/features/contact/constants'
 
 export type ValidatedFile = {
   displayName: string
-  storageName: string
   extension: AllowedExtension
   mimeType: string
   size: number
@@ -36,17 +36,14 @@ function sanitizeBaseName(filename: string): string {
     .replace(/^[.-]+/, '')
 }
 
-function namesForFile(filename: string, extension: AllowedExtension) {
+function displayNameForFile(filename: string, extension: AllowedExtension): string {
   const safe = sanitizeBaseName(filename) || `file.${extension}`
   const suffix = `.${extension}`
   const stem = safe.toLowerCase().endsWith(suffix)
     ? safe.slice(0, -suffix.length)
     : safe.replace(/\.[^.]+$/, '')
   const cleanStem = (stem || 'file').slice(0, 80)
-  return {
-    displayName: `${cleanStem}${suffix}`.slice(0, 120),
-    storageName: `${cleanStem}${suffix}`.slice(0, 120),
-  }
+  return `${cleanStem}${suffix}`.slice(0, 120)
 }
 
 function hasExpectedMagic(extension: AllowedExtension, buffer: Buffer): boolean {
@@ -77,6 +74,7 @@ export async function validateUploadedFiles(files: File[]): Promise<FileValidati
   }
 
   const validated: ValidatedFile[] = []
+  let totalSize = 0
 
   for (const file of nonEmpty) {
     if (file.size === 0) {
@@ -116,15 +114,21 @@ export async function validateUploadedFiles(files: File[]): Promise<FileValidati
       }
     }
 
-    const names = namesForFile(file.name, allowedExtension)
+    totalSize += buffer.length
     validated.push({
-      displayName: names.displayName,
-      storageName: names.storageName,
+      displayName: displayNameForFile(file.name, allowedExtension),
       extension: allowedExtension,
       mimeType: canonicalMime,
       size: buffer.length,
       buffer,
     })
+  }
+
+  if (totalSize > MAX_TOTAL_FILE_SIZE) {
+    return {
+      ok: false,
+      message: `Attachments must total ${MAX_TOTAL_FILE_SIZE / (1024 * 1024)} MB or less.`,
+    }
   }
 
   return { ok: true, files: validated }

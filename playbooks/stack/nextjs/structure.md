@@ -31,12 +31,11 @@ is the only supported cross-feature import surface in Large projects.
 
 ## Backend-Specific Boundaries
 
-| Data owner          | Feature boundary                        | Example              |
-| ------------------- | --------------------------------------- | -------------------- |
-| Next.js + Prisma    | `repositories/`                         | `userRepository.ts`  |
-| Next.js + Supabase  | `repositories/` using the server client | `userRepository.ts`  |
-| Spring/external API | `api/`                                  | `usersApi.ts`        |
-| Browser-only SDK    | feature `api/` or `data/`               | never server secrets |
+| Data owner          | Feature boundary          | Example              |
+| ------------------- | ------------------------- | -------------------- |
+| Next.js + Prisma    | `repositories/`           | `userRepository.ts`  |
+| Spring/external API | `api/`                    | `usersApi.ts`        |
+| Browser-only SDK    | feature `api/` or `data/` | never server secrets |
 
 Do not put feature code in `lib/users.ts`, and do not call a Next Route Handler from a
 Server Component merely to reach code in the same process.

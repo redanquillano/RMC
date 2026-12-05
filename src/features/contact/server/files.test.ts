@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
-import { MAX_FILE_SIZE } from '../constants'
+import { MAX_FILE_SIZE, MAX_TOTAL_FILE_SIZE } from '../constants'
 import { validateUploadedFiles } from './files'
 
 function file(buffer: Uint8Array, name: string, type: string) {
@@ -62,6 +62,21 @@ describe('validateUploadedFiles', () => {
     expect(result).toEqual({ ok: false, message: 'Each file must be 10 MB or smaller.' })
   })
 
+  test('rejects attachments that exceed the combined size limit', async () => {
+    const largePdf = Buffer.concat([
+      Buffer.from('%PDF-1.7'),
+      Buffer.alloc(MAX_TOTAL_FILE_SIZE / 2 + 1),
+    ])
+    const result = await validateUploadedFiles([
+      file(largePdf, 'a.pdf', 'application/pdf'),
+      file(largePdf, 'b.pdf', 'application/pdf'),
+    ])
+    expect(result).toEqual({
+      ok: false,
+      message: `Attachments must total ${MAX_TOTAL_FILE_SIZE / (1024 * 1024)} MB or less.`,
+    })
+  })
+
   test('rejects a disallowed extension', async () => {
     const result = await validateUploadedFiles([
       file(Buffer.from('hello'), 'notes.txt', 'text/plain'),
@@ -94,13 +109,12 @@ describe('validateUploadedFiles', () => {
     expect(result).toEqual({ ok: false, message: 'One of the selected files is empty.' })
   })
 
-  test('sanitizes traversal characters and diacritics in stored names', async () => {
+  test('sanitizes traversal characters and diacritics in attachment names', async () => {
     const result = await validateUploadedFiles([
       file(pdf, '../../My Résumé.pdf', 'application/pdf'),
     ])
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.files[0].storageName).toBe('My-Resume.pdf')
       expect(result.files[0].displayName).toBe('My-Resume.pdf')
     }
   })

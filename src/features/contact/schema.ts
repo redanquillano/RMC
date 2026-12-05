@@ -19,6 +19,7 @@ export const contactFormSchema = z.object({
     .trim()
     .max(160, 'Please keep your company name under 160 characters.')
     .optional(),
+  position: z.string().trim().max(160, 'Please keep the position under 160 characters.').optional(),
   message: z
     .string()
     .trim()

@@ -17,7 +17,11 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-muted/30">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr] lg:gap-12">
         <div className="max-w-sm">
-          <Link href="/" className="flex items-center gap-2.5" aria-label={`${SITE.name} home`}>
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            aria-label={`${SITE.name} home`}
+          >
             <Image src="/logo.png" alt="RMC logo" width={34} height={37} className="h-9 w-auto" />
             <span className="text-sm font-semibold tracking-tight">{SITE.name}</span>
           </Link>
@@ -29,7 +33,7 @@ export function SiteFooter() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-foreground underline-offset-4 hover:underline"
+                className="rounded-sm font-medium text-foreground underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 {link.label}
               </a>
@@ -42,7 +46,10 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             {exploreLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="hover:text-foreground">
+                <Link
+                  href={link.href}
+                  className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
                   {link.label}
                 </Link>
               </li>
@@ -55,7 +62,10 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             {servicesItem?.children?.map((service) => (
               <li key={service.href}>
-                <Link href={service.href} className="hover:text-foreground">
+                <Link
+                  href={service.href}
+                  className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
                   {service.label}
                 </Link>
               </li>
@@ -67,17 +77,28 @@ export function SiteFooter() {
           <h2 className="text-sm font-semibold">Contact</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             <li>
-              <a href={SITE.phoneHref} className="font-medium text-foreground hover:underline">
+              <a
+                href={SITE.phoneHref}
+                className="rounded-sm font-medium text-foreground transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
                 {SITE.phone}
               </a>
             </li>
             <li>
-              <Link href="/contact" prefetch={false} className="hover:text-foreground">
+              <Link
+                href="/contact"
+                prefetch={false}
+                className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
                 Send us a message
               </Link>
             </li>
             <li>
-              <a href={SITE.privacyUrl} className="hover:text-foreground" rel="noopener noreferrer">
+              <a
+                href={SITE.privacyUrl}
+                className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                rel="noopener noreferrer"
+              >
                 Privacy statement
               </a>
             </li>

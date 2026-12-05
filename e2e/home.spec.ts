@@ -16,6 +16,59 @@ test('loads the home page', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Contact us' }).first()).toBeVisible()
 })
 
+test('layers a centered master photo above two descending supporting photos', async ({ page }) => {
+  await page.goto('/')
+
+  const hero = page.locator('section[aria-labelledby="hero-title"]')
+  const figures = hero.locator('figure')
+
+  await expect(figures).toHaveCount(3)
+  await expect(
+    hero.getByText('Service-Disabled Veteran-Owned · SBA 8(a) Certified', { exact: true })
+  ).toHaveCount(0)
+
+  // Let the hero's page-load animation settle before measuring or hovering.
+  await hero.evaluate(async (element) => {
+    await Promise.allSettled(
+      element.getAnimations({ subtree: true }).map((animation) => animation.finished)
+    )
+  })
+
+  const [masterBox, leftBox, rightBox] = await Promise.all(
+    [figures.nth(0), figures.nth(1), figures.nth(2)].map((figure) => figure.boundingBox())
+  )
+  if (!masterBox || !leftBox || !rightBox) throw new Error('Hero gallery did not render')
+
+  expect(masterBox.width).toBeGreaterThan(leftBox.width)
+  expect(masterBox.width).toBeGreaterThan(rightBox.width)
+  expect(leftBox.y).toBeGreaterThan(masterBox.y)
+  expect(rightBox.y).toBeGreaterThan(leftBox.y)
+  expect(leftBox.x + leftBox.width).toBeGreaterThan(masterBox.x)
+  expect(rightBox.x).toBeLessThan(masterBox.x + masterBox.width)
+
+  const zIndexes = await figures.evaluateAll((elements) =>
+    elements.map((element) => getComputedStyle(element).zIndex)
+  )
+  expect(zIndexes).toEqual(['20', '10', '10'])
+
+  const masterIsCentered = await figures.nth(0).evaluate((element) => {
+    const parent = element.parentElement
+    if (!parent) return false
+    const parentBox = parent.getBoundingClientRect()
+    const box = element.getBoundingClientRect()
+    return Math.abs(box.left + box.width / 2 - (parentBox.left + parentBox.width / 2)) < 2
+  })
+  expect(masterIsCentered).toBe(true)
+
+  const strategyFigure = figures.nth(1)
+  const strategyCaption = strategyFigure.getByText('Strategy')
+  await expect(strategyCaption).toHaveCSS('opacity', '0')
+
+  // Hover the visible lower-left area, which is not covered by the master photo.
+  await strategyFigure.hover({ position: { x: 20, y: 120 } })
+  await expect(strategyCaption).toHaveCSS('opacity', '1')
+})
+
 test('skip link moves focus to the main landmark', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')

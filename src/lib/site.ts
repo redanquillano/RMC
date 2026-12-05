@@ -15,7 +15,7 @@ export const SITE = {
   phone: '+1 (804) 326-4040',
   phoneHref: 'tel:+18043264040',
   copyrightYear: '2026',
-  privacyUrl: 'https://www.rokumanagement.com/privacy-statement',
+  privacyUrl: '/privacy',
   socialLinks: [
     {
       label: 'LinkedIn',

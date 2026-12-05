@@ -36,6 +36,3 @@ test-results/
 
 # Docker volumes
 postgres-data/
-
-# Supabase
-.supabase/

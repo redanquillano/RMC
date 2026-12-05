@@ -3,20 +3,24 @@ export type InquiryType = (typeof INQUIRY_TYPE_VALUES)[number]
 
 export const INQUIRY_TYPES: { value: InquiryType; label: string; emailLabel: string }[] = [
   { value: 'consultation', label: 'Free consultation', emailLabel: 'Consultation' },
-  { value: 'resume', label: 'Submit resume', emailLabel: 'Resume' },
+  { value: 'resume', label: 'Submit resume', emailLabel: 'Resume Application' },
   { value: 'partnership', label: 'Partnership inquiry', emailLabel: 'Partnership' },
   { value: 'rfp', label: 'Request for proposal', emailLabel: 'RFP' },
 ]
 
 export const EMAIL_SUBJECT_LABELS: Record<InquiryType, string> = {
   consultation: 'Consultation',
-  resume: 'Resume',
+  resume: 'Resume Application',
   partnership: 'Partnership',
   rfp: 'RFP',
 }
 
 export const MAX_FILES = 3
 export const MAX_FILE_SIZE = 10 * 1024 * 1024
+// Attachments travel in the request body and the notification email. Keep the
+// combined size below common serverless request limits (4.5 MB) and Resend's
+// 40 MB attachment limit.
+export const MAX_TOTAL_FILE_SIZE = 4 * 1024 * 1024
 
 export const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx'] as const
 export type AllowedExtension = (typeof ALLOWED_EXTENSIONS)[number]
@@ -36,6 +40,11 @@ export const FILE_ACCEPT = [
 
 export function getInquiryLabel(type: InquiryType): string {
   return INQUIRY_TYPES.find((entry) => entry.value === type)?.label ?? 'Inquiry'
+}
+
+export function getInquiryEmailLabel(type: InquiryType): string {
+  if (type === 'resume') return 'Resume Application'
+  return getInquiryLabel(type)
 }
 
 export function validateSelectedFiles(files: File[]): string | null {
@@ -62,6 +71,11 @@ export function validateSelectedFiles(files: File[]): string | null {
     ) {
       return 'One of the selected files does not match its file type.'
     }
+  }
+
+  const totalSize = files.reduce((sum, file) => sum + file.size, 0)
+  if (totalSize > MAX_TOTAL_FILE_SIZE) {
+    return `Attachments must total ${MAX_TOTAL_FILE_SIZE / (1024 * 1024)} MB or less.`
   }
 
   return null

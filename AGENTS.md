@@ -6,7 +6,7 @@
 
 rukomanagement — a staffing site
 
-- Stack: `nextjs-supabase`
+- Stack: `nextjs`
 - Platform: `web`
 - Architecture profile: `MEDIUM`
 

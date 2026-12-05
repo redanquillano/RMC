@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google'
 import { SITE, SITE_URL } from '@/lib/site'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { SiteFooter } from '@/components/layout/SiteFooter'
+import { ScrollReveal } from '@/components/motion/ScrollReveal'
 import { ThemeProvider } from '@/components/theme-provider'
 import { LazyToaster } from '@/components/lazy-toaster'
 import './globals.css'
@@ -62,11 +63,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0b0c0e' },
-    { media: '(prefers-color-scheme: light)', color: '#f1eee7' },
-  ],
+  colorScheme: 'light',
+  themeColor: '#f6f2e9',
 }
 
 const organizationJsonLd = {
@@ -88,14 +86,27 @@ const organizationJsonLd = {
   },
 }
 
+/**
+ * Enables scroll-reveal styles before first paint so content does not flash.
+ * The watchdog releases everything if the reveal component never starts.
+ */
+const motionBootstrap = `(function(){try{var root=document.documentElement;if(!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!('IntersectionObserver' in window))return;root.setAttribute('data-reveal-ready','true');window.setTimeout(function(){if(!root.hasAttribute('data-reveal-observed'))root.removeAttribute('data-reveal-ready')},4000)}catch(error){}})()`
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={inter.variable}
+    >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: motionBootstrap }} />
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          forcedTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <a className="skip-link" href="#main">
@@ -105,6 +116,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <main id="main" tabIndex={-1}>
             {children}
           </main>
+          <ScrollReveal />
           <SiteFooter />
           <LazyToaster />
         </ThemeProvider>

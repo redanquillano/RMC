@@ -17,6 +17,11 @@ export async function sendWithResend(mail: OutgoingMail): Promise<MailResult> {
     text: mail.text,
     html: mail.html,
     replyTo: mail.replyTo,
+    attachments: mail.attachments?.map((attachment) => ({
+      filename: attachment.filename,
+      contentType: attachment.contentType,
+      content: attachment.content,
+    })),
   })
 
   if (error) {

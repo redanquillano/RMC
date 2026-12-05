@@ -1,5 +1,4 @@
 export const HOME_HERO = {
-  badge: 'Service-Disabled Veteran-Owned · SBA 8(a) Certified',
   title: 'Innovative Solutions for Government Contractors',
   body: "We blend innovation, expertise, and dedication to empower your organization's potential.",
   primaryCta: { label: 'Contact us', href: '/contact' },

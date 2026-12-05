@@ -14,7 +14,6 @@ Components.
 
 Session behavior is selected by the authentication capability:
 
-- Supabase SSR uses cookie-aware clients and Proxy-driven refresh with `getClaims()`.
 - A Spring-backed browser session is owned by Spring; Next acts as UI/BFF and does not
   invent a second refresh-token protocol.
 - OIDC access tokens come from the identity provider; the resource API validates them.
@@ -27,6 +26,6 @@ Validate every redirect/return path as an application-relative destination.
 ## Server Boundaries
 
 - Use `server-only` for repositories, admin clients, and secret configuration.
-- Never expose a service-role key, database URL, refresh token, or private API key.
+- Never expose an admin API key, database URL, refresh token, or private API key.
 - Rate limit expensive and abuse-sensitive public operations at a trusted boundary.
 - Add security headers deliberately; CSP must match the assets and scripts actually used.

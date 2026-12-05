@@ -1,7 +1,8 @@
 'use client'
 
-import { useRef, useState, type ChangeEvent } from 'react'
-import { useForm } from 'react-hook-form'
+import { useRef, useState, type BaseSyntheticEvent, type ChangeEvent } from 'react'
+import Link from 'next/link'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { CheckCircle2, FileText, Loader2, Upload, X } from 'lucide-react'
@@ -9,7 +10,7 @@ import {
   FILE_ACCEPT,
   INQUIRY_TYPES,
   MAX_FILES,
-  MAX_FILE_SIZE,
+  MAX_TOTAL_FILE_SIZE,
   validateSelectedFiles,
 } from '@/features/contact/constants'
 import { contactFormSchema, type ContactFormValues } from '@/features/contact/schema'
@@ -42,12 +43,18 @@ const DEFAULT_VALUES: ContactFormValues = {
   email: '',
   phone: '',
   company: '',
+  position: '',
   message: '',
   website: '',
 }
 
-const FIELD_NAMES = ['type', 'name', 'email', 'phone', 'company', 'message'] as const
+const FIELD_NAMES = ['type', 'name', 'email', 'phone', 'company', 'position', 'message'] as const
 type FieldName = (typeof FIELD_NAMES)[number]
+
+type ContactFormProps = {
+  initialValues?: ContactFormValues
+  positionNotice?: boolean
+}
 
 type Status = {
   tone: 'idle' | 'error' | 'success'
@@ -71,10 +78,13 @@ function safeServerMessage(value: unknown): string | null {
   return message
 }
 
-export function ContactForm() {
+export function ContactForm({
+  initialValues = DEFAULT_VALUES,
+  positionNotice = false,
+}: ContactFormProps) {
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: initialValues,
     mode: 'onBlur',
   })
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -82,6 +92,7 @@ export function ContactForm() {
   const [fileError, setFileError] = useState('')
   const [status, setStatus] = useState<Status>({ tone: 'idle', message: '' })
   const [submitted, setSubmitted] = useState(false)
+  const [submittedResume, setSubmittedResume] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
   const [turnstileReset, setTurnstileReset] = useState(0)
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
@@ -114,15 +125,22 @@ export function ContactForm() {
 
   const handleReset = () => {
     setSubmitted(false)
+    setSubmittedResume(false)
     setStatus({ tone: 'idle', message: '' })
     setFiles([])
     setFileError('')
-    form.reset(DEFAULT_VALUES)
+    form.reset(initialValues)
     if (fileInputRef.current) fileInputRef.current.value = ''
     resetTurnstile()
   }
 
-  const onSubmit = async (values: ContactFormValues) => {
+  const onSubmit = async (values: ContactFormValues, event?: BaseSyntheticEvent) => {
+    // Guard against double-clicks that land before react-hook-form updates
+    // isSubmitting and disables the button. The form element is the one piece
+    // of state both synchronous submit handlers share.
+    const formElement = event?.target instanceof HTMLFormElement ? event.target : undefined
+    if (formElement?.dataset.submitting === 'true') return
+
     if (fileError) {
       setStatus({ tone: 'error', message: fileError })
       toast.error('Check your attachments', { description: fileError })
@@ -136,6 +154,7 @@ export function ContactForm() {
       return
     }
 
+    if (formElement) formElement.dataset.submitting = 'true'
     setStatus({ tone: 'idle', message: '' })
 
     try {
@@ -145,6 +164,7 @@ export function ContactForm() {
       body.set('email', values.email)
       body.set('phone', values.phone ?? '')
       body.set('company', values.company ?? '')
+      body.set('position', values.type === 'resume' ? (values.position ?? '') : '')
       body.set('message', values.message)
       body.set('website', values.website ?? '')
       body.set('turnstileToken', turnstileToken)
@@ -161,18 +181,23 @@ export function ContactForm() {
       const data = isRecord(payload) ? payload : {}
 
       if (response.ok && data.ok === true) {
-        form.reset(DEFAULT_VALUES)
+        const isResume = values.type === 'resume'
+        form.reset(initialValues)
         setFiles([])
         setFileError('')
         setSubmitted(true)
+        setSubmittedResume(isResume)
         setStatus({
           tone: 'success',
-          message:
-            "Thank you. Your message has been received — we'll reply within one business day.",
+          message: isResume
+            ? 'Your resume has been submitted successfully. Thank you for your interest in ROKU Management Consulting.'
+            : "Thank you. Your message has been received — we'll reply within one business day.",
         })
         resetTurnstile()
-        toast.success('Message sent', {
-          description: "Thanks for reaching out. We'll reply within one business day.",
+        toast.success(isResume ? 'Resume submitted' : 'Message sent', {
+          description: isResume
+            ? 'Thank you for your interest. Only those selected for an interview will be contacted.'
+            : "Thanks for reaching out. We'll reply within one business day.",
         })
         return
       }
@@ -189,8 +214,7 @@ export function ContactForm() {
       }
 
       const fallback = `We couldn't send your message. Please try again or call ${SITE.phone}.`
-      const serverMessage =
-        response.status === 400 || response.status === 429 ? safeServerMessage(data.error) : null
+      const serverMessage = response.status === 400 ? safeServerMessage(data.error) : null
       const message = serverMessage ?? fallback
 
       setStatus({ tone: 'error', message })
@@ -202,22 +226,34 @@ export function ContactForm() {
       setStatus({ tone: 'error', message })
       toast.error('Message not sent', { description: message })
       resetTurnstile()
+    } finally {
+      if (formElement) delete formElement.dataset.submitting
     }
   }
 
+  const isSubmitting = form.formState.isSubmitting
+  const inquiryType = useWatch({ control: form.control, name: 'type' })
+  const isResume = inquiryType === 'resume'
+
   if (submitted) {
     return (
-      <div className="py-2" role="status" aria-live="polite">
+      <div className="motion-enter py-2" role="status" aria-live="polite">
         <span className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-primary ring-1 ring-primary/25">
           <CheckCircle2 className="size-5" aria-hidden="true" />
         </span>
-        <h3 className="mt-5 text-xl font-semibold tracking-tight">Thank you for reaching out.</h3>
+        <h3 className="mt-5 text-xl font-semibold tracking-tight">
+          {submittedResume
+            ? 'Your resume has been submitted successfully.'
+            : 'Thank you for reaching out.'}
+        </h3>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Your message is with our team. We&apos;ll reply within one business day. For urgent
-          matters, call{' '}
+          {submittedResume
+            ? 'Thank you for your interest in ROKU Management Consulting. Only those selected for an interview will be contacted.'
+            : "Your message is with our team. We'll reply within one business day."}{' '}
+          For urgent matters, call{' '}
           <a
             href={SITE.phoneHref}
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="rounded-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             {SITE.phone}
           </a>
@@ -229,8 +265,6 @@ export function ContactForm() {
       </div>
     )
   }
-
-  const isSubmitting = form.formState.isSubmitting
 
   return (
     <Form {...form}>
@@ -360,6 +394,41 @@ export function ContactForm() {
           />
         </div>
 
+        {isResume && (
+          <div className="grid gap-2">
+            {positionNotice && (
+              <p
+                className="rounded-lg border border-primary/20 bg-accent px-3 py-2 text-sm leading-6 text-foreground"
+                role="status"
+              >
+                The requested position is not currently advertised. You can still submit your resume
+                for consideration for future opportunities, or contact us about the situation.
+              </p>
+            )}
+            <FormField
+              control={form.control}
+              name="position"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Position applied for{' '}
+                    <span className="font-normal text-muted-foreground">(optional)</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      className="h-10"
+                      autoComplete="organization-title"
+                      maxLength={160}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        )}
+
         <FormField
           control={form.control}
           name="message"
@@ -403,7 +472,8 @@ export function ContactForm() {
             className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground"
           />
           <p id="contact-files-hint" className="text-xs leading-5 text-muted-foreground">
-            PDF, DOC, or DOCX · up to {MAX_FILES} files · {MAX_FILE_SIZE / (1024 * 1024)} MB each
+            PDF, DOC, or DOCX · up to {MAX_FILES} files · {MAX_TOTAL_FILE_SIZE / (1024 * 1024)} MB
+            total
           </p>
 
           {files.length > 0 && (
@@ -423,7 +493,9 @@ export function ContactForm() {
                   <button
                     type="button"
                     onClick={() => removeFile(index)}
-                    className="rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    data-slot="button"
+                    data-variant="ghost"
+                    className="rounded p-0.5 text-muted-foreground transition-[color,transform] duration-200 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.985]"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                     <span className="sr-only">Remove {file.name}</span>
@@ -462,7 +534,20 @@ export function ContactForm() {
         </div>
 
         <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">We reply within one business day.</p>
+          <p className="text-xs text-muted-foreground">
+            {isResume
+              ? 'We carefully review every resume; only those selected for an interview will be contacted.'
+              : 'We reply within one business day.'}{' '}
+            See our{' '}
+            <Link
+              href="/privacy"
+              prefetch={false}
+              className="rounded-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              Privacy Statement
+            </Link>
+            .
+          </p>
           <Button type="submit" disabled={isSubmitting} className="h-11 w-full px-5 sm:w-auto">
             {isSubmitting ? (
               <>
@@ -472,7 +557,7 @@ export function ContactForm() {
             ) : (
               <>
                 <Upload className="size-4" aria-hidden="true" />
-                Submit inquiry
+                {isResume ? 'Submit application' : 'Submit inquiry'}
               </>
             )}
           </Button>

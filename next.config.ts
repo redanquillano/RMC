@@ -10,6 +10,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  images: {
+    qualities: [75, 100],
+  },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }]
   },

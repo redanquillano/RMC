@@ -25,11 +25,11 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <CertificationsStrip />
       <ServicesSection />
       <WhySection />
       <CtaSection />
       <ContactSection id="contact" form={<DeferredContactForm />} />
+      <CertificationsStrip />
     </>
   )
 }

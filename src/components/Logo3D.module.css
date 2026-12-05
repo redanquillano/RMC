@@ -8,6 +8,44 @@
   pointer-events: none;
 }
 
+.compactStage {
+  width: 2.375rem;
+  aspect-ratio: 540 / 552;
+  margin-inline: 0;
+  flex-shrink: 0;
+  perspective: 600px;
+  pointer-events: auto;
+}
+
+.compactGlow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 169, 106, 0.38), transparent 68%);
+  filter: blur(9px);
+  opacity: 0.8;
+}
+
+.compactRig {
+  transform: rotateX(6deg) rotateY(-16deg) scale(0.92);
+  transition: transform 420ms ease-out;
+}
+
+.compactStage:hover .compactRig {
+  transform: rotateX(3deg) rotateY(-8deg) scale(0.94);
+}
+
+.compactLayers,
+.compactLayerStack {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.compactStage .layer {
+  filter: drop-shadow(0 2px 2px rgba(25, 24, 19, 0.26));
+}
+
 .defs {
   position: absolute;
   width: 0;
@@ -126,13 +164,13 @@
 }
 
 @media (max-width: 1023px) {
-  .stage {
+  .stage[data-variant='default'] {
     width: min(66vw, 330px);
   }
 }
 
 @media (max-width: 480px) {
-  .stage {
+  .stage[data-variant='default'] {
     width: min(72vw, 300px);
   }
 
@@ -150,7 +188,16 @@
   }
 
   .rig {
-    transform: none;
     transition: none;
+  }
+
+  .stage[data-variant='default'] .rig {
+    transform: none;
+  }
+
+  .stage[data-reduced='true'] .compactRig,
+  .stage[data-reduced='true']:hover .compactRig,
+  .compactStage:hover .compactRig {
+    transform: rotateX(6deg) rotateY(-16deg) scale(0.92);
   }
 }

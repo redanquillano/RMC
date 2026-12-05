@@ -1,29 +1,34 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { ComingSoon } from '@/components/ui/ComingSoon'
+import { getOpenPositions } from '@/features/careers/data/positions'
+import { CareersHero } from '@/features/careers/components/CareersHero'
+import { AvailablePositions } from '@/features/careers/components/AvailablePositions'
+import { JOB_DESCRIPTIONS } from '@/features/careers/data/jobDescriptions'
+import { ApplicationProcess } from '@/features/careers/components/ApplicationProcess'
+import { CareersCta } from '@/features/careers/components/CareersCta'
 
 export const metadata: Metadata = {
-  title: 'Careers',
+  title: { absolute: 'Careers | ROKU Management Consulting' },
   description:
-    'Explore careers at Roku Management Consulting. Submit your resume through our contact form to be considered for future opportunities.',
+    'Explore career opportunities at ROKU Management Consulting and submit your resume for consideration.',
   alternates: { canonical: '/careers' },
+  openGraph: {
+    type: 'website',
+    title: 'Careers | ROKU Management Consulting',
+    description:
+      'Explore career opportunities at ROKU Management Consulting and submit your resume for consideration.',
+    url: '/careers',
+  },
 }
 
 export default function CareersPage() {
+  const openPositions = getOpenPositions()
+
   return (
-    <ComingSoon
-      eyebrow="Available positions"
-      title="Explore careers at Roku Management Consulting."
-      description="Open positions will be listed here. We carefully review every resume and match candidates with the opportunities that fit their skills."
-      note="To submit your resume now, use our contact form and select “Submit resume.” Only candidates selected for an interview will be contacted."
-    >
-      <Link
-        href="/contact"
-        prefetch={false}
-        className="font-medium text-foreground underline-offset-4 hover:underline"
-      >
-        Submit your resume
-      </Link>
-    </ComingSoon>
+    <>
+      <CareersHero />
+      <AvailablePositions positions={openPositions} items={JOB_DESCRIPTIONS} />
+      <ApplicationProcess />
+      <CareersCta />
+    </>
   )
 }

@@ -3,7 +3,7 @@ import { getEmailFrom, getEmailProvider } from '@/lib/env'
 import { sanitizeHeader } from './sanitize'
 import type { MailMessage, MailResult, OutgoingMail } from './types'
 
-export type { MailMessage, MailResult } from './types'
+export type { MailAttachment, MailMessage, MailResult } from './types'
 
 /**
  * Provider-agnostic mail entry point.
@@ -41,6 +41,7 @@ export async function sendMail(message: MailMessage): Promise<MailResult> {
     text: message.text,
     html: message.html,
     replyTo,
+    attachments: message.attachments,
   }
 
   const provider = getEmailProvider()

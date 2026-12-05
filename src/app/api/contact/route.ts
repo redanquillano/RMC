@@ -1,5 +1,4 @@
 import { processContactSubmission } from '@/features/contact/server/contactService'
-import { getClientIp, hashIp } from '@/features/contact/server/ip'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -29,8 +28,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const ipHash = hashIp(getClientIp(request))
-    const result = await processContactSubmission({ formData, ipHash })
+    const result = await processContactSubmission({ formData })
 
     switch (result.status) {
       case 'ok':
@@ -43,16 +41,6 @@ export async function POST(request: Request) {
             fields: result.fields,
           },
           400
-        )
-      case 'rate-limited':
-        return json(
-          {
-            ok: false,
-            error:
-              'Too many submissions from this connection. Please try again in an hour or call us.',
-          },
-          429,
-          { 'Retry-After': '3600' }
         )
       case 'turnstile-failed':
         return json(
@@ -75,7 +63,7 @@ export async function POST(request: Request) {
         )
     }
   } catch {
-    // Never expose provider, database, or configuration details to the visitor.
+    // Never expose provider or configuration details to the visitor.
     console.error('[contact] request failed')
     return json(
       {

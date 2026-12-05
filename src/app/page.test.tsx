@@ -21,4 +21,16 @@ test('renders the home hero, services, and contact section', () => {
   ).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Explore our services' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Why choose RMC?' })).toBeInTheDocument()
+  expect(
+    screen.getByAltText('Colleagues collaborating around a table in a bright modern office.')
+  ).toBeInTheDocument()
+  expect(
+    screen.getByAltText('Two consultants reviewing performance charts during a planning session.')
+  ).toBeInTheDocument()
+  expect(
+    screen.getByAltText('Two professionals shaking hands after a consulting meeting.')
+  ).toBeInTheDocument()
+  expect(
+    screen.queryByText('Service-Disabled Veteran-Owned · SBA 8(a) Certified')
+  ).not.toBeInTheDocument()
 })

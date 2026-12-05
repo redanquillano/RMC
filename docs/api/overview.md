@@ -1,7 +1,10 @@
 # API Overview
 
-## Health
+The application exposes two route handlers:
 
-`GET /api/health`
+- `GET /api/health` — liveness check.
+- `POST /api/contact` — validates and emails a contact inquiry.
 
-Authentication and authorization behavior is documented in `docs/architecture/auth-flow.md`. Add endpoints to `docs/api/endpoints.md` in the same change that adds their implementation and tests.
+There is no authentication or database. The contact route is the only endpoint with
+side effects (sending email). See `docs/api/endpoints.md` for request contracts and
+`docs/api/errors.md` for the status codes returned to the browser.

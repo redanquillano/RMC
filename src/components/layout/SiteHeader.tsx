@@ -1,11 +1,11 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu } from 'lucide-react'
 import { NAV_ITEMS, SITE } from '@/lib/site'
 import { cn } from '@/lib/utils'
+import { Logo3D } from '@/components/Logo3D'
 import { Button } from '@/components/ui/button'
 import {
   NavigationMenu,
@@ -34,112 +34,112 @@ const aboutItem = NAV_ITEMS.find((item) => item.href === '/about')
 const careersItem = NAV_ITEMS.find((item) => item.href === '/careers')
 const servicesItem = NAV_ITEMS.find((item) => item.href === '/services')
 
+const navLinkClass =
+  'relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+
 export function SiteHeader() {
   const pathname = usePathname()
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-md">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 border-b border-black/5 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
+      <div className="container-page flex h-[4.25rem] items-center justify-between gap-4 lg:h-[4.5rem]">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="group flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-label={`${SITE.name} home`}
         >
-          <Image
-            src="/logo.png"
-            alt="RMC logo"
-            width={30}
-            height={33}
-            priority
-            className="h-8 w-auto shrink-0"
-          />
-          <span className="truncate text-sm font-semibold tracking-tight sm:text-base">
+          <Logo3D variant="compact" />
+          <span className="truncate text-[0.95rem] font-semibold tracking-tight sm:text-base">
             {SITE.name}
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden lg:block">
-          <NavigationMenu>
-            <NavigationMenuList className="gap-1">
-              {aboutItem && (
-                <NavigationMenuItem>
-                  <NavigationMenuLink asChild>
-                    <Link
-                      href={aboutItem.href}
-                      className={cn(
-                        'px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
-                        isActive(pathname, aboutItem.href) && 'text-foreground'
-                      )}
-                      aria-current={isActive(pathname, aboutItem.href) ? 'page' : undefined}
-                    >
-                      {aboutItem.label}
-                    </Link>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              )}
-
-              {servicesItem?.children && (
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger
-                    className={cn(
-                      'px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
-                      isActive(pathname, servicesItem.href) && 'text-foreground'
-                    )}
-                  >
-                    {servicesItem.label}
-                  </NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <div className="w-[min(20rem,calc(100vw-2rem))] p-2">
-                      <NavigationMenuLink asChild>
-                        <Link
-                          href={servicesItem.href}
-                          className="flex items-center justify-between px-3 py-2 text-sm font-semibold text-foreground"
-                        >
-                          All services
-                          <span aria-hidden="true" className="text-primary">
-                            &rarr;
-                          </span>
-                        </Link>
-                      </NavigationMenuLink>
-                      <div className="mt-1 grid gap-0.5">
-                        {servicesItem.children.map((child) => (
-                          <NavigationMenuLink asChild key={child.href}>
-                            <Link
-                              href={child.href}
-                              className="px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
-                            >
-                              {child.label}
-                            </Link>
-                          </NavigationMenuLink>
-                        ))}
-                      </div>
-                    </div>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-              )}
-
-              {careersItem && (
-                <NavigationMenuItem>
-                  <NavigationMenuLink asChild>
-                    <Link
-                      href={careersItem.href}
-                      className={cn(
-                        'px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
-                        isActive(pathname, careersItem.href) && 'text-foreground'
-                      )}
-                      aria-current={isActive(pathname, careersItem.href) ? 'page' : undefined}
-                    >
-                      {careersItem.label}
-                    </Link>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              )}
-            </NavigationMenuList>
-          </NavigationMenu>
-        </nav>
-
         <div className="flex items-center gap-1.5">
-          <Button asChild className="hidden h-9 px-4 sm:inline-flex">
+          <nav aria-label="Primary navigation" className="hidden lg:block">
+            <NavigationMenu>
+              <NavigationMenuList className="gap-0.5">
+                {aboutItem && (
+                  <NavigationMenuItem>
+                    <NavigationMenuLink asChild>
+                      <Link
+                        href={aboutItem.href}
+                        className={cn(
+                          navLinkClass,
+                          isActive(pathname, aboutItem.href) &&
+                            'text-foreground after:absolute after:inset-x-3 after:bottom-0.5 after:h-px after:bg-primary'
+                        )}
+                        aria-current={isActive(pathname, aboutItem.href) ? 'page' : undefined}
+                      >
+                        {aboutItem.label}
+                      </Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                )}
+
+                {servicesItem?.children && (
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger
+                      className={cn(
+                        navLinkClass,
+                        'h-auto px-3 py-2',
+                        isActive(pathname, servicesItem.href) &&
+                          'text-foreground after:absolute after:inset-x-3 after:bottom-0.5 after:h-px after:bg-primary'
+                      )}
+                    >
+                      {servicesItem.label}
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-border/60 bg-popover/95 p-2 shadow-xl backdrop-blur-xl">
+                        <NavigationMenuLink asChild>
+                          <Link
+                            href={servicesItem.href}
+                            className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted/70"
+                          >
+                            All services
+                            <span aria-hidden="true" className="text-primary" data-arrow>
+                              &rarr;
+                            </span>
+                          </Link>
+                        </NavigationMenuLink>
+                        <div className="mt-1 grid gap-0.5">
+                          {servicesItem.children.map((child) => (
+                            <NavigationMenuLink asChild key={child.href}>
+                              <Link
+                                href={child.href}
+                                className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                              >
+                                {child.label}
+                              </Link>
+                            </NavigationMenuLink>
+                          ))}
+                        </div>
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                )}
+
+                {careersItem && (
+                  <NavigationMenuItem>
+                    <NavigationMenuLink asChild>
+                      <Link
+                        href={careersItem.href}
+                        className={cn(
+                          navLinkClass,
+                          isActive(pathname, careersItem.href) &&
+                            'text-foreground after:absolute after:inset-x-3 after:bottom-0.5 after:h-px after:bg-primary'
+                        )}
+                        aria-current={isActive(pathname, careersItem.href) ? 'page' : undefined}
+                      >
+                        {careersItem.label}
+                      </Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                )}
+              </NavigationMenuList>
+            </NavigationMenu>
+          </nav>
+
+          <Button asChild className="ml-2 hidden h-9 rounded-full px-5 sm:inline-flex">
             <Link href="/contact" prefetch={false}>
               Contact us
             </Link>
@@ -150,23 +150,31 @@ export function SiteHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-9 lg:hidden"
+                className="size-9 rounded-full lg:hidden"
                 aria-label="Open navigation menu"
               >
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[min(88vw,22rem)] gap-0 p-0">
-              <SheetHeader className="border-b border-border p-6 text-left">
-                <SheetTitle>Menu</SheetTitle>
-                <SheetDescription>Navigate {SITE.name}.</SheetDescription>
+            <SheetContent
+              side="right"
+              className="w-[min(88vw,22rem)] gap-0 border-l border-black/5 bg-card/95 p-0 backdrop-blur-xl"
+            >
+              <SheetHeader className="border-b border-border/70 p-6 text-left">
+                <div className="flex items-center gap-3">
+                  <Logo3D variant="compact" />
+                  <div>
+                    <SheetTitle>Menu</SheetTitle>
+                    <SheetDescription>Navigate {SITE.name}.</SheetDescription>
+                  </div>
+                </div>
               </SheetHeader>
 
               <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
                 <SheetClose asChild>
                   <Link
                     href="/"
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     Home
                   </Link>
@@ -174,7 +182,7 @@ export function SiteHeader() {
                 <SheetClose asChild>
                   <Link
                     href="/about"
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     About
                   </Link>
@@ -186,7 +194,7 @@ export function SiteHeader() {
                 <SheetClose asChild>
                   <Link
                     href="/services"
-                    className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
+                    className="rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     All services
                   </Link>
@@ -195,7 +203,7 @@ export function SiteHeader() {
                   <SheetClose asChild key={child.href}>
                     <Link
                       href={child.href}
-                      className="rounded-lg py-2 pr-3 pl-6 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="rounded-lg py-2 pr-3 pl-6 text-sm text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                     >
                       {child.label}
                     </Link>
@@ -205,16 +213,16 @@ export function SiteHeader() {
                 <SheetClose asChild>
                   <Link
                     href="/careers"
-                    className="mt-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted"
+                    className="mt-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     Careers
                   </Link>
                 </SheetClose>
               </div>
 
-              <SheetFooter className="border-t border-border p-4">
+              <SheetFooter className="border-t border-border/70 p-4">
                 <SheetClose asChild>
-                  <Button asChild className="w-full">
+                  <Button asChild className="w-full rounded-full">
                     <Link href="/contact" prefetch={false}>
                       Contact us
                     </Link>
