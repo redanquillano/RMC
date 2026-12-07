@@ -1,86 +1,107 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { CERTIFICATIONS } from '@/features/marketing/content'
 import AboutPage from './page'
 
+// The page integration renders the full projected map, which is heavier than a
+// typical component test when the whole suite runs in parallel.
+vi.setConfig({ testTimeout: 15_000 })
+
 afterEach(cleanup)
 
-test('renders the about page with persuasive, source-grounded content', () => {
+test('renders the approved About Us content and hierarchy', () => {
   render(<AboutPage />)
 
   expect(
     screen.getByRole('heading', {
       level: 1,
-      name: "We Blend Innovation, Expertise, and Dedication to Empower Your Organization's Potential",
+      name: 'Bringing People Together to Create Real Change',
     })
   ).toBeInTheDocument()
   expect(
     screen.getAllByText(/certified 8\(a\) Service-Disabled Veteran-Owned Small Business/).length
   ).toBeGreaterThan(0)
   expect(
-    screen.getByText(/delivering measurable results for government, public, and private/)
-  ).toBeInTheDocument()
+    screen.getAllByText(/strategic advice and practical solutions/).length
+  ).toBeGreaterThan(0)
 
   expect(
-    screen.getByRole('heading', { name: 'A Legacy of Excellence and Innovation' })
+    screen.getByRole('heading', { level: 2, name: 'Where We Provide Our Services' })
   ).toBeInTheDocument()
-  expect(screen.getByText(/over a decade of specialized experience/)).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'A Legacy of Excellence' })).toBeInTheDocument()
+  expect(screen.getByText(/Founded in 2019/)).toBeInTheDocument()
+  expect(screen.getByText(/decades of combined service and leadership experience/)).toBeInTheDocument()
 
-  expect(screen.getByRole('heading', { name: 'Our mission' })).toBeInTheDocument()
   expect(
-    screen.getByText(/provide strategic counsel and creative solutions for our clients/)
+    screen.getByRole('heading', { level: 2, name: 'Our mission and vision' })
+  ).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 3, name: 'Our mission' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 3, name: 'Our vision' })).toBeInTheDocument()
+  expect(
+    screen.getByText(/providing strategic advice and practical solutions that get people working together/)
   ).toBeInTheDocument()
   expect(
-    screen.getByText(/produce measurable results that positively impact our clients/)
+    screen.getByText(/responsibility to our system of government, the public, and the media/)
   ).toBeInTheDocument()
+  expect(screen.getByText(/genuine partnership, with the right people, processes, and technology/)).toBeInTheDocument()
 
-  expect(screen.getByRole('heading', { name: 'Technology Meets Strategy' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Partnership Beyond Consulting' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Commitment to Excellence' })).toBeInTheDocument()
-  expect(screen.getByText(/military precision and discipline/)).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Your Success, Our Mission' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Our values' })).toBeInTheDocument()
+  for (const value of ['Integrity', 'Collaboration and trust', 'Excellence', 'Service']) {
+    expect(screen.getByRole('heading', { level: 3, name: value })).toBeInTheDocument()
+  }
 
+  expect(screen.getByRole('heading', { level: 2, name: 'Who we serve' })).toBeInTheDocument()
+  expect(screen.getByText(/federal, state, and local government agencies/)).toBeInTheDocument()
+
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Technology Meets Strategy' })
+  ).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Certifications and identifiers' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Your mission is our mission.' })).toBeInTheDocument()
+
+  expect(screen.queryByText(/over a decade of specialized experience/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Virigina/i)).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('heading', { name: 'Partnership Beyond Consulting' })
+  ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('heading', { name: 'Commitment to Excellence' })
+  ).not.toBeInTheDocument()
   expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument()
 })
 
-test('removes the services section to avoid redundancy (services live on /services)', () => {
-  render(<AboutPage />)
+test('renders one combined flat coverage map and removes the globe and office iframe', () => {
+  const { container } = render(<AboutPage />)
 
   expect(
-    screen.queryByRole('heading', { name: 'Specialized Services for Specialized Needs' })
-  ).not.toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Explore our services' })).not.toBeInTheDocument()
-  expect(
-    screen.queryByRole('link', { name: /Acquisition\/Grants and Agreements Support/ })
-  ).not.toBeInTheDocument()
-  // mission copy is still verbatim; services are not re-listed on /about
-  expect(screen.queryByRole('heading', { name: 'Acquisition Support' })).not.toBeInTheDocument()
+    screen.getByRole('figure', { name: 'Service coverage and headquarters map' })
+  ).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Location directory' })).toBeInTheDocument()
+  expect(container.querySelectorAll('[data-location-option]')).toHaveLength(19)
+  expect(container.querySelectorAll('[data-supported="true"]')).toHaveLength(19)
+
+  expect(container.querySelector('svg')).toBeInTheDocument()
+  expect(container.querySelector('canvas')).toBeNull()
+  expect(container.querySelector('iframe')).toBeNull()
+  expect(container.innerHTML).not.toContain('globe.gl')
+  expect(container.innerHTML).not.toContain('react-globe')
+  expect(screen.queryByText(/Loading 3D globe/)).toBeNull()
+  expect(screen.getByText('19 locations')).toBeInTheDocument()
 })
 
-test('adds a relevant image to each section with meaningful alt + scroll reveal', () => {
+test('uses relevant images with meaningful alt text and no unrelated Capitol hero', () => {
   const { container } = render(<AboutPage />)
 
   const figures = container.querySelectorAll('figure')
-  expect(figures).toHaveLength(9) // hero + 6 section images + coverage map + office map
+  expect(figures).toHaveLength(6) // five story images + one map figure
 
-  // each section has its own relevant, inspected photo
   expect(
     screen.getByRole('img', {
-      name: 'A diverse team meeting around a conference table in a sunlit office with city views.',
+      name: 'A diverse team meets around a conference table in a sunlit office with city views.',
     })
   ).toBeInTheDocument()
   expect(
     screen.getByRole('img', { name: 'A consultant presents a strategy on a whiteboard to a team.' })
-  ).toBeInTheDocument()
-  expect(
-    screen.getByRole('img', {
-      name: 'A software developer works at a dual-monitor workstation in an office.',
-    })
-  ).toBeInTheDocument()
-  expect(
-    screen.getByRole('img', {
-      name: 'Two colleagues shake hands across a table while their team smiles.',
-    })
   ).toBeInTheDocument()
   expect(
     screen.getByRole('img', {
@@ -90,27 +111,69 @@ test('adds a relevant image to each section with meaningful alt + scroll reveal'
   expect(
     screen.getByRole('img', { name: 'Two professionals shake hands after a consulting meeting.' })
   ).toBeInTheDocument()
+  expect(
+    screen.getByRole('img', {
+      name: 'A consulting team reviews performance data around a table.',
+    })
+  ).toBeInTheDocument()
 
-  // no duplicate photo inside the About story; the closing image previously repeated the legacy one
+  expect(container.querySelector('img[src*="about-us-capitol"]')).toBeNull()
+  expect(container.querySelector('img[src*="service-information-technology"]')).toBeNull()
+  expect(container.querySelector('img[src*="services-header-strategy"]')).toBeInTheDocument()
+
   const figureSources = [...figures]
     .map((figure) => figure.querySelector('img')?.getAttribute('src'))
     .filter((source): source is string => Boolean(source))
   expect(new Set(figureSources).size).toBe(figureSources.length)
 
-  // scroll reveal hooks
   expect(container.querySelector('[data-reveal]')).toBeInTheDocument()
 })
 
-test('reuses certifications and consultation CTA', () => {
+test('reuses certifications and provides approved identifiers', () => {
   render(<AboutPage />)
 
-  expect(screen.getByRole('heading', { name: 'Trusted certifications' })).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: CERTIFICATIONS.logos[0].alt })).toBeInTheDocument()
+  const certifications = screen.getByLabelText('Certifications and identifiers')
   expect(
-    within(screen.getByLabelText('Certifications')).getByText(CERTIFICATIONS.caption)
+    within(certifications).getByRole('heading', { name: 'Certifications and identifiers' })
   ).toBeInTheDocument()
+  expect(within(certifications).getByRole('img', { name: CERTIFICATIONS.logos[0].alt })).toBeInTheDocument()
+  expect(within(certifications).getByRole('img', { name: CERTIFICATIONS.logos[1].alt })).toBeInTheDocument()
   expect(
-    screen.getByRole('heading', { name: 'Schedule Your FREE Consultation' })
+    within(certifications).getByText(/8\(a\) and Service-Disabled Veteran-Owned Small Business/)
   ).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact')
+  expect(within(certifications).getByText('CAGE Code')).toBeInTheDocument()
+  expect(within(certifications).getByText('8BDU1')).toBeInTheDocument()
+  expect(within(certifications).getByText('Unique Entity ID (UEI)')).toBeInTheDocument()
+  expect(within(certifications).getByText('P2PMNC4XGGL9')).toBeInTheDocument()
+})
+
+test('links to relevant internal pages and sends every Contact call to action to /contact', () => {
+  render(<AboutPage />)
+
+  expect(screen.getByRole('link', { name: 'Explore our services' })).toHaveAttribute(
+    'href',
+    '/services'
+  )
+  expect(screen.getByRole('link', { name: 'explore our services' })).toHaveAttribute(
+    'href',
+    '/services'
+  )
+  expect(screen.getByRole('link', { name: 'review our solutions' })).toHaveAttribute(
+    'href',
+    '/solutions'
+  )
+  expect(
+    screen.getByRole('link', { name: 'see the organizations we work with' })
+  ).toHaveAttribute('href', '/partnerships')
+  expect(
+    screen.getByRole('link', { name: 'Explore our information technology services' })
+  ).toHaveAttribute('href', '/services/information-technology')
+
+  const contactLinks = screen.getAllByRole('link', { name: 'Contact us' })
+  expect(contactLinks.length).toBeGreaterThanOrEqual(2)
+  for (const link of contactLinks) {
+    expect(link).toHaveAttribute('href', '/contact')
+  }
+
+  expect(screen.getByText('Partner With Us')).toBeInTheDocument()
 })

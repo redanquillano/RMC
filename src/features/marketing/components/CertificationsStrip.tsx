@@ -2,10 +2,29 @@ import Image from 'next/image'
 import { Badge } from '@/components/ui/badge'
 import { CERTIFICATIONS } from '@/features/marketing/content'
 
-export function CertificationsStrip() {
+export type CertificationIdentifier = {
+  label: string
+  value: string
+}
+
+type CertificationsStripProps = {
+  sectionLabel?: string
+  eyebrow?: string
+  heading?: string
+  caption?: string
+  identifiers?: readonly CertificationIdentifier[]
+}
+
+export function CertificationsStrip({
+  sectionLabel = 'Certifications',
+  eyebrow = 'Certifications',
+  heading = 'Trusted certifications',
+  caption = CERTIFICATIONS.caption,
+  identifiers,
+}: CertificationsStripProps = {}) {
   return (
     <section
-      aria-label="Certifications"
+      aria-label={sectionLabel}
       className="section-pad border-t border-border bg-background"
     >
       <div className="container-page relative overflow-hidden">
@@ -19,11 +38,9 @@ export function CertificationsStrip() {
             variant="outline"
             className="mb-4 inline-flex rounded-full px-3 py-1 text-xs font-medium text-muted-foreground border-border"
           >
-            Certifications
+            {eyebrow}
           </Badge>
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-6">
-            Trusted certifications
-          </h2>
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-6">{heading}</h2>
           <div aria-hidden="true" className="gold-rule mx-auto mb-10" />
 
           <div className="glass-panel-strong rounded-2xl p-6 sm:p-10 mx-auto max-w-[38rem] border border-border flex flex-wrap items-center justify-center gap-6">
@@ -42,8 +59,23 @@ export function CertificationsStrip() {
           </div>
 
           <p className="mt-8 max-w-xl mx-auto text-base leading-7 text-muted-foreground">
-            {CERTIFICATIONS.caption}
+            {caption}
           </p>
+
+          {identifiers && identifiers.length > 0 ? (
+            <dl className="mt-6 flex flex-wrap items-start justify-center gap-x-10 gap-y-4">
+              {identifiers.map((identifier) => (
+                <div key={identifier.label}>
+                  <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    {identifier.label}
+                  </dt>
+                  <dd className="mt-1 font-mono text-sm font-semibold tracking-wide text-foreground">
+                    {identifier.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </div>
     </section>

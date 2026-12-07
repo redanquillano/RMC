@@ -5,7 +5,21 @@ import { HOME_CTA } from '@/features/marketing/content'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
-export function CtaSection() {
+export type CtaContent = {
+  eyebrow: string
+  heading: string
+  body: string
+  cta: {
+    label: string
+    href: string
+  }
+}
+
+type CtaSectionProps = {
+  content?: CtaContent
+}
+
+export function CtaSection({ content = HOME_CTA }: CtaSectionProps = {}) {
   return (
     <section
       className="relative overflow-hidden border-b border-border/70"
@@ -34,19 +48,19 @@ export function CtaSection() {
               variant="outline"
               className="mb-4 rounded-full border-primary/30 bg-accent px-3 py-1 text-xs font-medium text-foreground"
             >
-              {HOME_CTA.eyebrow}
+              {content.eyebrow}
             </Badge>
             <h2
               id="cta-title"
               className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
             >
-              {HOME_CTA.heading}
+              {content.heading}
             </h2>
-            <p className="mt-3 text-base leading-7 text-muted-foreground">{HOME_CTA.body}</p>
+            <p className="mt-3 text-base leading-7 text-muted-foreground">{content.body}</p>
           </div>
           <Button asChild className="mt-6 h-11 shrink-0 rounded-full px-6 lg:mt-0">
-            <Link href={HOME_CTA.cta.href} prefetch={false}>
-              {HOME_CTA.cta.label}
+            <Link href={content.cta.href} prefetch={false}>
+              {content.cta.label}
               <ArrowRight className="size-4" aria-hidden="true" data-arrow />
             </Link>
           </Button>

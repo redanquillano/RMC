@@ -23,65 +23,111 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('renders a flat SVG map in the original image slot with no globe, canvas, or iframe', () => {
+test('renders one flat SVG map with no globe, canvas, or iframe', () => {
   const { container } = render(<GlobalSupportMap />)
 
-  const figure = screen.getByRole('figure', { name: 'Global Support Coverage Map' })
+  const figure = screen.getByRole('figure', { name: 'Service coverage and headquarters map' })
   expect(figure).toBeInTheDocument()
-  expect(figure).toHaveClass('max-w-md')
-  expect(figure.querySelector('.aspect-\\[4\\/3\\]')).toBeInTheDocument()
+  expect(figure.querySelector('.aspect-\\[1000\\/620\\]')).toBeInTheDocument()
 
   const svg = container.querySelector('svg')
   expect(svg).not.toBeNull()
-  expect(svg).toHaveAttribute('viewBox', '0 0 1000 750')
+  expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
   expect(svg).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
-  expect(svg?.querySelector('title')?.textContent).toBe('Global Support Coverage Map')
-  expect(svg?.querySelector('desc')?.textContent).toContain('flat 3D world map')
+  expect(svg?.querySelector('title')?.textContent).toBe('Service coverage and headquarters map')
+  expect(svg?.querySelector('desc')?.textContent).toContain('raised geographic shapes')
+  expect(svg?.querySelector('desc')?.textContent).toContain('Japan')
+  expect(svg?.querySelector('desc')?.textContent).toContain('Puerto Rico')
+  expect(svg?.querySelector('desc')?.textContent).toContain('Washington, DC')
 
   expect(container.querySelector('canvas')).toBeNull()
   expect(container.querySelector('iframe')).toBeNull()
   expect(container.querySelector('img[src*="about-us-capitol"]')).toBeNull()
   expect(container.querySelector('noscript')).toBeInTheDocument()
-  expect(screen.queryByText(/Primary Business Location/)).toBeNull()
   expect(screen.queryByText(/Loading 3D globe/)).toBeNull()
-  expect(container.innerHTML).not.toContain('#b42318')
+  expect(container.innerHTML).not.toContain('globe.gl')
+  expect(container.innerHTML).not.toContain('react-globe')
 })
 
-test('highlights exactly seven supported countries and exposes them in one accessible list', () => {
+test('represents all 19 locations and separates countries, states, and U.S. jurisdictions', () => {
   const { container } = render(<GlobalSupportMap />)
 
   const supported = container.querySelectorAll('[data-supported="true"]')
-  expect(supported).toHaveLength(7)
-  expect([...supported].map((element) => element.getAttribute('data-country-code')).sort()).toEqual(
-    ['BE', 'DE', 'ES', 'GB', 'IT', 'NL', 'US']
+  expect(supported).toHaveLength(19)
+
+  const supportedCountryCodes = [...container.querySelectorAll('[data-location-kind="country"][data-supported="true"]')].map(
+    (element) => element.getAttribute('data-location-code')
   )
+  expect(supportedCountryCodes.sort()).toEqual(['BE', 'BG', 'DE', 'ES', 'GB', 'IT', 'JP', 'NL'])
+
+  const supportedStateFips = [...container.querySelectorAll('[data-location-kind="state"][data-supported="true"]')].map(
+    (element) => element.getAttribute('data-state-fips')
+  )
+  expect(supportedStateFips.sort()).toEqual([
+    '13',
+    '17',
+    '18',
+    '21',
+    '26',
+    '36',
+    '37',
+    '39',
+    '51',
+  ])
+
+  expect(container.querySelector('[data-country-code="US"]')).toBeNull()
   expect(container.querySelector('[data-country-name="France"][data-supported="true"]')).toBeNull()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Supported countries' }))
-  const dialog = screen.getByRole('dialog', { name: 'Supported countries' })
-  const options = dialog.querySelectorAll('[data-country-option]')
-  expect(options).toHaveLength(7)
-  expect(within(dialog).getByText('Germany')).toBeInTheDocument()
-  expect(within(dialog).getByText('Spain')).toBeInTheDocument()
-  expect(within(dialog).getByText('Italy')).toBeInTheDocument()
-  expect(within(dialog).getByText('United Kingdom')).toBeInTheDocument()
-  expect(within(dialog).getByText('Netherlands')).toBeInTheDocument()
-  expect(within(dialog).getByText('Belgium')).toBeInTheDocument()
-  expect(within(dialog).getByText('United States')).toBeInTheDocument()
+  const directory = screen.getByRole('heading', { name: 'Location directory' }).closest('section')
+  expect(directory).not.toBeNull()
+  const options = directory?.querySelectorAll('[data-location-option]')
+  expect(options).toHaveLength(19)
+
+  for (const name of [
+    'Netherlands',
+    'United Kingdom',
+    'Bulgaria',
+    'Spain',
+    'Italy',
+    'Germany',
+    'Belgium',
+    'Japan',
+    'Illinois',
+    'Indiana',
+    'Kentucky',
+    'Michigan',
+    'Ohio',
+    'North Carolina',
+    'Georgia',
+    'New York',
+    'Virginia',
+    'Puerto Rico',
+    'Washington, DC',
+  ]) {
+    expect(within(directory as HTMLElement).getByRole('button', { name })).toBeInTheDocument()
+  }
+
+  expect(within(directory as HTMLElement).getByRole('heading', { name: 'Countries' })).toBeInTheDocument()
+  expect(within(directory as HTMLElement).getByRole('heading', { name: 'U.S. states' })).toBeInTheDocument()
+  expect(
+    within(directory as HTMLElement).getByRole('heading', { name: 'U.S. jurisdictions' })
+  ).toBeInTheDocument()
+  expect(within(directory as HTMLElement).getByText('19 locations')).toBeInTheDocument()
 })
 
-test('reveals country names on hover, keyboard focus, click, and touch tap', () => {
+test('shows country and state names on hover, focus, click, and touch without hover-only data', () => {
   const { container } = render(<GlobalSupportMap />)
 
-  const germany = screen.getByRole('button', { name: 'Germany, supported country' })
+  const germany = screen.getByRole('button', { name: 'Germany, Supported country' })
   expect(germany).toHaveAttribute('tabindex', '0')
+  expect(screen.getByRole('status')).toHaveTextContent('Tap or choose a location')
 
   fireEvent.pointerEnter(germany)
   expect(screen.getByRole('status')).toHaveTextContent('Germany')
   expect(screen.getByRole('status')).toHaveTextContent('Supported country')
 
   fireEvent.pointerLeave(germany)
-  expect(screen.getByRole('status')).toHaveTextContent('Hover or tap a country')
+  expect(screen.getByRole('status')).toHaveTextContent('Tap or choose a location')
 
   fireEvent.focus(germany)
   expect(screen.getByRole('status')).toHaveTextContent('Germany')
@@ -94,35 +140,113 @@ test('reveals country names on hover, keyboard focus, click, and touch tap', () 
   fireEvent.keyDown(germany, { key: ' ' })
   expect(germany).toHaveAttribute('aria-pressed', 'true')
 
-  const france = container.querySelector('[data-country-name="France"]')
-  expect(france).not.toBeNull()
-  fireEvent.pointerEnter(france as Element)
-  expect(screen.getByRole('status')).toHaveTextContent('France')
-  expect(screen.getByRole('status')).toHaveTextContent('Other country')
+  const virginia = screen.getByRole('button', { name: 'Virginia, U.S. state' })
+  fireEvent.pointerEnter(virginia)
+  expect(screen.getByRole('status')).toHaveTextContent('Virginia')
+  expect(screen.getByRole('status')).toHaveTextContent('U.S. state')
 
-  const belgium = screen.getByRole('button', { name: 'Belgium, supported country' })
+  const puertoRico = screen.getByRole('button', { name: 'Puerto Rico, U.S. territory' })
+  fireEvent.pointerEnter(puertoRico)
+  expect(screen.getByRole('status')).toHaveTextContent('Puerto Rico')
+  expect(screen.getByRole('status')).toHaveTextContent('U.S. territory')
+
+  const district = screen.getByRole('button', { name: 'Washington, DC, Federal district' })
+  fireEvent.pointerEnter(district)
+  expect(screen.getByRole('status')).toHaveTextContent('Washington, DC')
+  expect(screen.getByRole('status')).toHaveTextContent('Federal district')
+
+  expect(container.querySelector('[data-country-name="France"]')).toBeNull()
+  for (const layer of ['land', 'country-borders', 'state-context', 'state-borders']) {
+    expect(container.querySelector(`[data-map-context="${layer}"]`)).toBeInTheDocument()
+  }
+
+  const belgium = screen.getByRole('button', { name: 'Belgium, Supported country' })
   fireEvent.pointerEnter(belgium, { pointerType: 'touch' })
   fireEvent.click(belgium)
   expect(belgium).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByRole('status')).toHaveTextContent('Belgium')
 })
 
-test('marker opens the verified office popup and zooms without embedding Google Maps', () => {
+test('directory selection zooms to a location, reveals state labels, and resets', () => {
+  const { container } = render(<GlobalSupportMap />)
+
+  const svg = container.querySelector('svg')
+  expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
+  expect(container.querySelectorAll('svg text')).toHaveLength(0)
+
+  fireEvent.click(screen.getByRole('button', { name: 'View U.S. coverage' }))
+  expect(svg?.getAttribute('viewBox')).not.toBe('0 0 1000 620')
+  expect(screen.getByRole('button', { name: 'View world coverage' })).toBeInTheDocument()
+
+  const labels = [...(container.querySelectorAll('svg text') ?? [])].map(
+    (label) => label.textContent
+  )
+  expect(labels.sort()).toEqual(['DC', 'GA', 'IL', 'IN', 'KY', 'MI', 'NC', 'NY', 'OH', 'PR', 'VA'])
+
+  fireEvent.click(screen.getByRole('button', { name: 'Illinois' }))
+  const illinois = screen.getByRole('button', { name: 'Illinois, U.S. state' })
+  expect(illinois).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('status')).toHaveTextContent('Illinois')
+
+  const reset = screen.getByRole('button', { name: 'Reset map view' })
+  fireEvent.click(reset)
+  expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
+  expect(reset).toBeDisabled()
+  expect(screen.getByRole('status')).toHaveTextContent('Tap or choose a location')
+})
+
+test('directory selection brings the map back into view when it is off-screen', () => {
+  render(<GlobalSupportMap />)
+
+  const figure = screen.getByRole('figure', {
+    name: 'Service coverage and headquarters map',
+  }) as HTMLElement
+  const scrollIntoView = vi.fn()
+  Object.defineProperty(figure, 'scrollIntoView', {
+    configurable: true,
+    value: scrollIntoView,
+  })
+  vi.spyOn(figure, 'getBoundingClientRect').mockReturnValue({
+    top: -500,
+    bottom: -120,
+    left: 0,
+    right: 0,
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  } as DOMRect)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Germany' }))
+
+  expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' })
+})
+
+test('office marker opens the verified headquarters card and uses explicit Google Maps links', () => {
   render(<GlobalSupportMap />)
 
   const marker = screen.getByRole('button', {
     name: /Roku Management Consulting, LLC, 6309 Varina Station Dr/,
   })
-  expect(marker).toHaveAttribute('aria-expanded', 'false')
+  expect(marker).toHaveAttribute('aria-pressed', 'false')
+  const officeCardId = marker.getAttribute('aria-controls')
+  expect(officeCardId).toBeTruthy()
 
   fireEvent.click(marker)
 
-  expect(marker).toHaveAttribute('aria-expanded', 'true')
-  const dialog = screen.getByRole('dialog', { name: 'Roku Management Consulting, LLC' })
-  expect(within(dialog).getByText('6309 Varina Station Dr')).toBeInTheDocument()
-  expect(within(dialog).getByText('Henrico, VA 23231, USA')).toBeInTheDocument()
+  expect(marker).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('status')).toHaveTextContent('Roku Management Consulting, LLC')
+  expect(screen.getByRole('status')).toHaveTextContent('Headquarters')
 
-  const mapsLink = within(dialog).getByRole('link', { name: 'View in Google Maps' })
+  const officeCard = screen
+    .getByRole('heading', { name: 'Headquarters' })
+    .closest('section') as HTMLElement
+  expect(officeCard).toHaveAttribute('id', officeCardId)
+  expect(within(officeCard).getByText('6309 Varina Station Dr')).toBeInTheDocument()
+  expect(within(officeCard).getByText('Henrico, VA 23231, USA')).toBeInTheDocument()
+
+  const mapsLink = within(officeCard).getByRole('link', { name: 'View in Google Maps' })
   expect(mapsLink).toHaveAttribute(
     'href',
     'https://www.google.com/maps/search/?api=1&query=Roku+Management+Consulting%2C+LLC%2C+6309+Varina+Station+Dr%2C+Henrico%2C+VA+23231%2C+USA'
@@ -130,7 +254,7 @@ test('marker opens the verified office popup and zooms without embedding Google 
   expect(mapsLink).toHaveAttribute('target', '_blank')
   expect(mapsLink).toHaveAttribute('rel', 'noopener noreferrer')
 
-  const directionsLink = within(dialog).getByRole('link', { name: 'Get Directions' })
+  const directionsLink = within(officeCard).getByRole('link', { name: 'Get Directions' })
   expect(directionsLink).toHaveAttribute(
     'href',
     'https://www.google.com/maps/dir/?api=1&destination=Roku+Management+Consulting%2C+LLC%2C+6309+Varina+Station+Dr%2C+Henrico%2C+VA+23231%2C+USA'
@@ -141,48 +265,28 @@ test('marker opens the verified office popup and zooms without embedding Google 
   expect(document.querySelector('iframe')).toBeNull()
   expect(document.body.innerHTML).not.toContain('output=embed')
 
-  fireEvent.keyDown(dialog, { key: 'Escape' })
-  expect(screen.queryByRole('dialog', { name: 'Roku Management Consulting, LLC' })).toBeNull()
-  expect(marker).toHaveFocus()
-
-  // Re-open and reset the camera; reset also dismisses the office sheet.
-  fireEvent.click(marker)
-  expect(
-    screen.getByRole('dialog', { name: 'Roku Management Consulting, LLC' })
-  ).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Reset map view' }))
-  expect(screen.queryByRole('dialog', { name: 'Roku Management Consulting, LLC' })).toBeNull()
-  expect(marker).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.keyDown(officeCard, { key: 'Escape' })
+  expect(marker).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('zoom and reset controls update the flat map and remain keyboard operable', () => {
+test('zoom, reset, keyboard, and reduced-motion safeguards stay in place', () => {
   const { container } = render(<GlobalSupportMap />)
 
   const svg = container.querySelector('svg')
-  expect(svg).not.toBeNull()
-
   const reset = screen.getByRole('button', { name: 'Reset map view' })
   expect(reset).toBeDisabled()
 
   fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
   expect(reset).toBeEnabled()
-  expect(svg?.getAttribute('viewBox')).not.toBe('0 0 1000 750')
+  expect(svg?.getAttribute('viewBox')).not.toBe('0 0 1000 620')
 
   fireEvent.keyDown(svg as SVGSVGElement, { key: '+' })
-  expect(svg?.getAttribute('viewBox')).not.toBe('0 0 1000 750')
-
-  fireEvent.click(reset)
-  expect(svg).toHaveAttribute('viewBox', '0 0 1000 750')
-  expect(reset).toBeDisabled()
-})
-
-test('keeps the motion/reduced-motion and responsive safeguards', () => {
-  const { container } = render(<GlobalSupportMap />)
+  expect(svg?.getAttribute('viewBox')).not.toBe('0 0 1000 620')
+  fireEvent.keyDown(svg as SVGSVGElement, { key: '0' })
+  expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
 
   expect(container.querySelector('.motion-reduce\\:animate-none')).toBeInTheDocument()
-  expect(container.querySelector('.aspect-\\[4\\/3\\]')).toBeInTheDocument()
-  expect(container.querySelector('.max-w-md')).toBeInTheDocument()
+  expect(container.querySelector('.motion-reduce\\:transition-none')).toBeInTheDocument()
   expect(container.innerHTML).not.toContain('SphereGeometry')
-  expect(container.innerHTML).not.toContain('globe.gl')
-  expect(container.innerHTML).not.toContain('react-globe')
+  expect(container.innerHTML).not.toContain('globe')
 })
