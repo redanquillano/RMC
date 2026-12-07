@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ExternalLink, Phone, Upload } from 'lucide-react'
+import { ExternalLink, Phone } from 'lucide-react'
 import { CONTACT_COPY } from '@/features/marketing/content'
 import { SITE } from '@/lib/site'
 import { cn } from '@/lib/utils'
@@ -11,17 +11,10 @@ type ContactSectionProps = {
   id?: string
   headingAs?: 'h1' | 'h2'
   page?: boolean
-  resume?: boolean
   form: ReactNode
 }
 
-export function ContactSection({
-  id,
-  headingAs = 'h2',
-  page = false,
-  resume = false,
-  form,
-}: ContactSectionProps) {
+export function ContactSection({ id, headingAs = 'h2', page = false, form }: ContactSectionProps) {
   const Heading = headingAs
 
   return (
@@ -48,11 +41,7 @@ export function ContactSection({
             {CONTACT_COPY.heading}
           </Heading>
           <div aria-hidden="true" className="gold-rule mt-5" />
-          <p className="mt-5 text-base leading-7 text-muted-foreground">
-            {resume
-              ? 'Submit your resume for consideration for current or future opportunities.'
-              : CONTACT_COPY.intro}
-          </p>
+          <p className="mt-5 text-base leading-7 text-muted-foreground">{CONTACT_COPY.intro}</p>
 
           <div className="mt-7 space-y-4">
             <a
@@ -77,13 +66,6 @@ export function ContactSection({
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
               ))}
-            </div>
-          </div>
-
-          <div className="mt-8 rounded-2xl border border-border/70 bg-card/70 p-5">
-            <div className="flex gap-3">
-              <Upload className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <p className="text-sm leading-6 text-muted-foreground">{CONTACT_COPY.resumeNote}</p>
             </div>
           </div>
 

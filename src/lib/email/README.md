@@ -1,10 +1,20 @@
 # Email setup and deliverability
 
-The contact form sends two messages through a small provider-agnostic interface:
+Two **separate** submission flows share one small provider-agnostic interface; nothing is mixed:
 
-1. **Notification** to `OUTLOOK_NOTIFY_EMAIL` with the visitor's address in **Reply-To**
-   and validated PDF/DOC/DOCX files attached.
-2. **Best-effort confirmation** to the visitor, with the Outlook inbox in **Reply-To**.
+**General inquiries** (`/contact`, `POST /api/contact`):
+
+1. **Notification** to `OUTLOOK_NOTIFY_EMAIL`, subject `[GENERAL INQUIRY] - {Inquiry Type}`,
+   visitor address in **Reply-To**; optional validated PDF/DOC/DOCX attachments (no recruitment fields).
+2. **Best-effort confirmation** to the visitor, Outlook inbox in **Reply-To**.
+
+**Careers applications** (`/careers`, `POST /api/careers/apply`):
+
+1. **Notification** to `OUTLOOK_NOTIFY_EMAIL`, subject `[CAREERS APPLICATION] - {Position} - {Applicant Name}`,
+   applicant address in **Reply-To**, **required resume attached** as a real file (validated; never a filename/URL).
+2. **Best-effort confirmation** to the applicant, Outlook inbox in **Reply-To**.
+
+See `docs/guides/outlook-sharepoint-automation.md` for exact body labels + Outlook→SharePoint routing.
 
 `From` is always `EMAIL_FROM`; the visitor is never placed in `From`. All user content is
 escaped in the HTML version, every header is stripped of CR/LF, and attachments are capped
@@ -13,16 +23,17 @@ at 4 MB combined. Nothing is stored on the server.
 ## Current architecture
 
 ```text
-Website contact form
-        |
-        v
+Contact Us form            Careers application form
+        |                          |
+        +------------+-------------+
+                     v
      Resend  (verified EMAIL_FROM domain)
         |
         v
 Microsoft 365 / Outlook inbox  (OUTLOOK_NOTIFY_EMAIL)
         |
         v
-Future: Power Automate -> SharePoint  (not implemented in this phase)
+Future: Power Automate -> SharePoint  (not implemented in this website; routing on subject prefix)
 ```
 
 This phase stops at delivery to the Outlook inbox. There is **no database, no file
@@ -148,14 +159,26 @@ consistently, move to `p=quarantine`, then `p=reject`. Keep exactly one `_dmarc`
 
 ## Attachments
 
+General inquiries (optional):
+
 - Up to 3 files, PDF/DOC/DOCX only, 10 MB per file and **4 MB combined**.
+
+Careers applications (required resume):
+
+- **Exactly one** PDF/DOC/DOCX resume, **4 MB** cap; no filename-string/URL substitution;
+  filename sanitized; magic bytes verified. Notification fails (nothing silently dropped) if
+  it cannot be attached.
+- Shared limits `MAX_FILES` / `MAX_FILE_SIZE` / `MAX_TOTAL_FILE_SIZE`.
+
+Common:
+
 - Files are attached directly to the notification email. They are not uploaded to
-  Supabase, SharePoint, or any other storage, and the email contains no download links.
+  Supabase, SharePoint, or any other storage; no temp files; no public URLs; nothing persisted.
 - The visitor's confirmation does not include attachments.
-- Resend's attachment limit is 40 MB; the application cap is much lower to stay within
-  common serverless request-body limits.
-- If the notification fails, no file is stored. The visitor sees a safe error and can
-  retry.
+- Resend's attachment limit is **40 MB per email after Base64 encoding**; Node SDK accepts a
+  Buffer and converts. The application cap (4 MB) is much lower to stay within common
+  serverless request-body limits (~4.5 MB inbound) and Base64 expansion.
+- If the notification fails, no file is stored. The visitor sees a safe error and can retry.
 
 ## Delivery behavior and failure handling
 
@@ -232,12 +255,13 @@ must use Resend.
 The next phase can add a Power Automate flow inside the Outlook mailbox:
 
 1. Trigger when a new email arrives in `OUTLOOK_NOTIFY_EMAIL`.
-2. Filter by the notification sender/subject or a dedicated folder rule.
+2. Filter by subject prefix: `[CAREERS APPLICATION]` → Recruitment; `[GENERAL INQUIRY]` → General Inquiries.
 3. Save attachments to the appropriate SharePoint document library.
 4. Optionally create or update a SharePoint list item for the inquiry.
 
 That work is intentionally not implemented here. It requires no Microsoft Graph or OAuth
-changes to this website. If the client later wants SharePoint links inside the email, that
+changes to this website. See `docs/guides/outlook-sharepoint-automation.md` for exact
+formats + routing. If the client later wants SharePoint links inside the email, that
 is a separate storage-and-linking design; the current email embeds the attachments.
 
 ## Production notes
@@ -249,7 +273,8 @@ is a separate storage-and-linking design; the current email embeds the attachmen
 - Keep one clear `Reply-To`. Replies go to the visitor for notifications and to the Outlook
   inbox for auto-confirmations.
 - There is no database record to reconcile. Monitor server logs for
-  `[contact] notification email failed`; the visitor receives a safe 500 and can retry.
+  `[contact] notification email failed` / `[careers] notification email failed`;
+  the visitor receives a safe error and can retry.
 - The form blocks double-clicks while a request is in flight, and a Turnstile token is
   single-use. There is no server-side dedupe store; platform/edge rate limiting is the
   backstop.

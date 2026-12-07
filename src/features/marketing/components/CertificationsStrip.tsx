@@ -26,16 +26,19 @@ export function CertificationsStrip() {
           </h2>
           <div aria-hidden="true" className="gold-rule mx-auto mb-10" />
 
-          <div className="glass-panel-strong rounded-2xl p-6 sm:p-10 mx-auto max-w-[38rem] border border-border flex flex-col items-center justify-center gap-4">
-            <Image
-              src="/seals-2x.png"
-              alt={CERTIFICATIONS.alt}
-              width={362}
-              height={69}
-              sizes="(max-width: 640px) 100vw, 34rem"
-              quality={100}
-              className="mx-auto h-auto w-full max-w-[34rem]"
-            />
+          <div className="glass-panel-strong rounded-2xl p-6 sm:p-10 mx-auto max-w-[38rem] border border-border flex flex-wrap items-center justify-center gap-6">
+            {CERTIFICATIONS.logos.map((logo) => (
+              <Image
+                key={logo.src}
+                src={logo.src}
+                alt={logo.alt}
+                width={180}
+                height={180}
+                sizes="(max-width: 640px) 40vw, 12rem"
+                quality={100}
+                className="h-auto w-28 max-w-full sm:w-36"
+              />
+            ))}
           </div>
 
           <p className="mt-8 max-w-xl mx-auto text-base leading-7 text-muted-foreground">

@@ -19,7 +19,8 @@ export const contactFormSchema = z.object({
     .trim()
     .max(160, 'Please keep your company name under 160 characters.')
     .optional(),
-  position: z.string().trim().max(160, 'Please keep the position under 160 characters.').optional(),
+  // No recruitment fields. `position`, `resume`, applicant data, etc. are not
+  // accepted on the general inquiry schema; use the Careers application form.
   message: z
     .string()
     .trim()

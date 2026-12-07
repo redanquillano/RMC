@@ -37,9 +37,10 @@ export async function processContactSubmission({ formData }: ProcessInput): Prom
     email: stringField(formData, 'email'),
     phone: stringField(formData, 'phone'),
     company: stringField(formData, 'company'),
-    position: stringField(formData, 'position'),
     message: stringField(formData, 'message'),
     website: stringField(formData, 'website'),
+    // NOTE: recruitment fields (e.g. `position`, `resume`) are never read;
+    // unknown keys are dropped and cannot reach the email. Use POST /api/careers/apply.
   }
 
   const parsed = contactFormSchema.safeParse(raw)
@@ -80,9 +81,6 @@ export async function processContactSubmission({ formData }: ProcessInput): Prom
       email: parsed.data.email,
       phone: parsed.data.phone,
       company: parsed.data.company,
-      ...(parsed.data.type === 'resume' && parsed.data.position?.trim()
-        ? { position: parsed.data.position.trim() }
-        : {}),
       message: parsed.data.message,
       createdAt,
     },

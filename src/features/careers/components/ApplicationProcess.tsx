@@ -5,7 +5,7 @@ const APPLICATION_STEPS = [
   'Explore the available positions.',
   'Review the job description PDF, if provided.',
   'Select Apply Now.',
-  'Complete the contact form and attach your resume.',
+  'Complete the Careers application form and attach your resume (PDF, DOC, or DOCX).',
   'Submit your application.',
 ]
 

@@ -32,6 +32,7 @@ function isActive(pathname: string, href: string) {
 
 const aboutItem = NAV_ITEMS.find((item) => item.href === '/about')
 const careersItem = NAV_ITEMS.find((item) => item.href === '/careers')
+const partnershipsItem = NAV_ITEMS.find((item) => item.href === '/partnerships')
 const servicesItem = NAV_ITEMS.find((item) => item.href === '/services')
 
 const navLinkClass =
@@ -135,6 +136,26 @@ export function SiteHeader() {
                     </NavigationMenuLink>
                   </NavigationMenuItem>
                 )}
+
+                {partnershipsItem && (
+                  <NavigationMenuItem>
+                    <NavigationMenuLink asChild>
+                      <Link
+                        href={partnershipsItem.href}
+                        className={cn(
+                          navLinkClass,
+                          isActive(pathname, partnershipsItem.href) &&
+                            'text-foreground after:absolute after:inset-x-3 after:bottom-0.5 after:h-px after:bg-primary'
+                        )}
+                        aria-current={
+                          isActive(pathname, partnershipsItem.href) ? 'page' : undefined
+                        }
+                      >
+                        {partnershipsItem.label}
+                      </Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                )}
               </NavigationMenuList>
             </NavigationMenu>
           </nav>
@@ -218,6 +239,20 @@ export function SiteHeader() {
                     Careers
                   </Link>
                 </SheetClose>
+                {partnershipsItem && (
+                  <SheetClose asChild>
+                    <Link
+                      href={partnershipsItem.href}
+                      className={cn(
+                        'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                        isActive(pathname, partnershipsItem.href) && 'bg-muted/80 text-foreground'
+                      )}
+                      aria-current={isActive(pathname, partnershipsItem.href) ? 'page' : undefined}
+                    >
+                      {partnershipsItem.label}
+                    </Link>
+                  </SheetClose>
+                )}
               </div>
 
               <SheetFooter className="border-t border-border/70 p-4">

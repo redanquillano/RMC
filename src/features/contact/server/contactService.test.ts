@@ -110,9 +110,7 @@ describe('processContactSubmission', () => {
     expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 
-  test('includes a sanitized position for resume applications and preserves attachments', async () => {
-    mocks.validateUploadedFiles.mockResolvedValue({ ok: true, files: [validFile] })
-
+  test('rejects the recruitment "resume" inquiry type and never mails', async () => {
     const result = await processContactSubmission({
       formData: makeForm({
         type: 'resume',
@@ -121,10 +119,21 @@ describe('processContactSubmission', () => {
       }),
     })
 
+    expect(result.status).toBe('invalid')
+    expect(mocks.sendMail).not.toHaveBeenCalled()
+    // Recruitment fields are not read or forwarded.
+    expect(JSON.stringify(result)).not.toContain('Software Engineer')
+  })
+
+  test('preserves optional general-inquiry attachments', async () => {
+    mocks.validateUploadedFiles.mockResolvedValue({ ok: true, files: [validFile] })
+
+    const result = await processContactSubmission({ formData: makeForm() })
+
     expect(result).toEqual({ status: 'ok' })
     const notification = mocks.sendMail.mock.calls[0][0]
-    expect(notification.text).toContain('Inquiry type: Resume Application')
-    expect(notification.text).toContain('Position applied for: Software Engineer II')
+    expect(notification.text).toContain('Submission Type: General Inquiry')
+    expect(notification.text).not.toContain('Position applied for')
     expect(notification.attachments).toEqual([
       { filename: 'capability.pdf', contentType: 'application/pdf', content: validFile.buffer },
     ])
@@ -144,7 +153,7 @@ describe('processContactSubmission', () => {
     const notification = mocks.sendMail.mock.calls[0][0]
     expect(notification.to).toEqual(['outlook-inbox@example.com'])
     expect(notification.replyTo).toBe('ada@example.com')
-    expect(notification.subject).toContain('New inquiry from Ada Lovelace')
+    expect(notification.subject).toBe('[GENERAL INQUIRY] - Free consultation')
     expect(notification.text).toContain('+1 804 555 0100')
     expect(notification.text).toContain('Attached files:\n- capability.pdf')
     expect(notification.attachments).toEqual([

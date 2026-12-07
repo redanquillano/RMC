@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button'
 import type { JobDescription } from '@/features/careers/data/jobDescriptions'
 
 export function JobDescriptionCard({ item }: { item: JobDescription }) {
-  const applyHref = `/contact?type=resume&position=${encodeURIComponent(item.title)}`
+  // Reference job-description PDFs are NOT confirmed openings, so Apply Now goes
+  // to the dedicated Careers application form without preselecting anything.
+  const applyHref = '/careers#apply'
 
   return (
     <article

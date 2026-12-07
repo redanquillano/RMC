@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useId, useMemo, useState } from 'react'
 import type { JobPosition } from '@/features/careers/data/positions'
 import { JobCard } from '@/features/careers/components/JobCard'
@@ -41,15 +40,9 @@ export function CareersCatalog({ positions }: { positions: JobPosition[] }) {
       <div className="rounded-2xl border border-border/70 bg-card/70 p-6 sm:p-8">
         <h3 className="text-xl font-semibold tracking-tight">No current openings</h3>
         <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-          We are not currently advertising any open positions. You may still submit your resume
-          through our contact form for consideration for future opportunities.
+          We are not currently advertising any open positions. Applications can&apos;t be submitted
+          right now; please check back later.
         </p>
-        <Link
-          href="/contact?type=resume"
-          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background/70 px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/30 hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          Submit Your Resume
-        </Link>
       </div>
     )
   }

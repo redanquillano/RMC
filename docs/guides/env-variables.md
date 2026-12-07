@@ -5,8 +5,11 @@ hosting provider for production. Values prefixed with `NEXT_PUBLIC_` are bundled
 browser code and must never contain secrets. `NEXT_PUBLIC_*` values are inlined at build
 time, so set them before `npm run build`.
 
-There is no database. The contact form is the only integration that needs configuration.
-Inquiries are emailed; they are not persistently stored.
+There is no database. The contact form and the separate Careers application form are the
+only integrations that need configuration. Both are emailed; nothing is persistently stored.
+No new environment variables are required for Careers; it shares the same email + Turnstile
+configuration. **No Microsoft Graph, SharePoint, or Power Automate configuration exists in
+this website** (WEBSITE → OUTLOOK → SHAREPOINT; routing is set up in Microsoft 365).
 
 ## Public
 
@@ -95,14 +98,20 @@ rate limiter; use the hosting platform or CDN for IP/edge rate limiting.
 
 ## Attachments
 
-Attachments are validated (PDF/DOC/DOCX, magic bytes, max 3 files) and limited to a
+Attachments are validated (PDF/DOC/DOCX, magic bytes, sanitized filenames) and limited to a
 **4 MB combined size** because they travel in the API request body and in the email. They
 are attached directly to the notification email; they are not uploaded to Supabase,
-SharePoint, or any other storage, and the email contains no download links.
+SharePoint, or any other storage; no temp files; no public URLs; no filename/URL-string
+substitution; nothing is silently dropped.
+
+- General inquiries (`/api/contact`): optional, max 3 files, 4 MB combined. Limits in
+  `src/features/contact/constants.ts`.
+- Careers applications (`/api/careers/apply`): **required resume, exactly one file, 4 MB**
+  (`MAX_TOTAL_FILE_SIZE`); reuses the same shared validation.
 
 Keep the hosting request-body limit at or above roughly 4.5 MB, or lower
-`MAX_TOTAL_FILE_SIZE` in `src/features/contact/constants.ts`. Resend's 40 MB attachment
-limit is well above the application cap.
+`MAX_TOTAL_FILE_SIZE` in `src/features/contact/constants.ts`. Resend's **40 MB per-email
+limit applies after Base64 encoding**; the application cap is well below it.
 
 ## Removed functionality
 

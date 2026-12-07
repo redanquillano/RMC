@@ -40,11 +40,11 @@ describe('AvailablePositions', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  test('apply link reuses contact resume flow; NOT marked as opening', () => {
+  test('apply link goes to dedicated careers form; NOT marked as opening', () => {
     renderAvailable()
     expect(screen.getByRole('link', { name: 'Apply Now for SOFTWARE ENGINEER I' })).toHaveAttribute(
       'href',
-      '/contact?type=resume&position=SOFTWARE%20ENGINEER%20I'
+      '/careers#apply'
     )
     expect(screen.queryByText(/\bOpen\b/)).not.toBeInTheDocument()
   })

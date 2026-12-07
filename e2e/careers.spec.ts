@@ -16,26 +16,37 @@ test('renders production Careers content with no invented openings', async ({ pa
   await expect(page.getByRole('heading', { name: 'Ready to Take the Next Step?' })).toBeVisible()
   await expect(page.locator('a[href*="/careers/"][href$=".pdf"]')).toHaveCount(0)
 
-  const submitResume = page.getByRole('link', { name: 'Submit Your Resume' }).first()
-  await submitResume.click()
-  await expect(page).toHaveURL(/\/contact\?type=resume$/)
-  await expect(page.getByRole('button', { name: 'Submit application' })).toBeVisible()
+  // Dedicated Careers application form (not the Contact form).
+  await expect(page.getByRole('heading', { name: 'Apply for a Position' })).toBeVisible()
+  await expect(page.getByLabel(/Full Name/)).toBeVisible()
+  await expect(page.getByLabel(/Email Address/)).toBeVisible()
+  await expect(page.getByLabel(/Resume Upload/)).toBeVisible()
+  await expect(page.locator('a[href*="/contact?type=resume"]')).toHaveCount(0)
+
+  // Apply Now links target the dedicated careers form.
+  const applyNow = page.getByRole('link', { name: /Apply Now/ }).first()
+  await applyNow.click()
+  await expect(page).toHaveURL(/\/careers#apply$/)
+  await expect(page.getByRole('heading', { name: 'Apply for a Position' })).toBeVisible()
 })
 
-test('does not silently activate an unknown position and remains mobile usable', async ({
+test('empty active-positions list shows message and blocks submission; form is mobile usable', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/contact?type=resume&position=Not%20A%20Real%20Position')
+  await page.goto('/careers')
 
-  await expect(page.getByText(/not currently advertised/i)).toBeVisible()
-  await expect(page.getByLabel('Position applied for (optional)')).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Submit application' })).toBeVisible()
+  // POSITIONS is currently empty in production; no invented vacancies.
+  await expect(page.getByText(/no available positions/i).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Submit Application' })).toBeDisabled()
 
-  const hasHorizontalOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
-  )
-  expect(hasHorizontalOverflow).toBe(false)
+  // the application form itself must not cause horizontal overflow on mobile
+  const formOverflow = await page.evaluate(() => {
+    const apply = document.getElementById('apply')
+    if (!apply) return true
+    return apply.scrollWidth > document.documentElement.clientWidth + 1
+  })
+  expect(formOverflow).toBe(false)
 })
 
 test('lists available positions with job-description PDFs in a single section', async ({

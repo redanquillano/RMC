@@ -2,12 +2,6 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 
 vi.mock('server-only', () => ({}))
-vi.mock('@/features/careers/data/positions', async () => {
-  const actual = await vi.importActual<typeof import('@/features/careers/data/positions')>(
-    '@/features/careers/data/positions'
-  )
-  return { ...actual, findOpenPositionByTitle: vi.fn(() => undefined) }
-})
 
 import ContactPage from './page'
 
@@ -24,22 +18,38 @@ test('keeps ordinary contact behavior when no query parameters are present', asy
     'Free consultation'
   )
   expect(screen.queryByLabelText(/Position applied for/)).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/Position applied for/)).not.toBeInTheDocument()
   expect(screen.queryByText(/not currently advertised/)).not.toBeInTheDocument()
 })
 
-test('selects resume inquiry and safely shows an unknown position without activating it', async () => {
+test('only offers general inquiry categories; no recruitment option', async () => {
+  await renderContact({})
+
+  // shadcn Select renders options in a portal when opened; assert no
+  // recruitment UI is present and the safe default is shown.
+  expect(screen.getByRole('combobox', { name: /Inquiry type/ })).toHaveTextContent(
+    'Free consultation'
+  )
+  expect(screen.queryByRole('option', { name: /resume/i })).not.toBeInTheDocument()
+  expect(screen.queryByRole('option', { name: /submit resume/i })).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/Position applied for/)).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/resume/i)).not.toBeInTheDocument()
+})
+
+test('ignores recruitment query parameters and falls back safely', async () => {
   await renderContact({
     type: 'resume',
     position: '<script>alert(1)</script>',
   })
 
-  expect(screen.getByRole('combobox', { name: /Inquiry type/ })).toHaveTextContent('Submit resume')
-  expect(screen.getByText(/not currently advertised/i)).toBeInTheDocument()
-  expect(screen.getByLabelText(/Position applied for/)).toHaveValue('')
-  expect(screen.getByLabelText(/^Message/)).toHaveValue(
-    'I would like to submit my resume for consideration for future opportunities. Please find my resume attached.'
+  // `resume` is not a valid inquiry type; safe fallback to consultation.
+  expect(screen.getByRole('combobox', { name: /Inquiry type/ })).toHaveTextContent(
+    'Free consultation'
   )
+  expect(screen.queryByText(/not currently advertised/i)).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/Position applied for/)).not.toBeInTheDocument()
   expect(screen.queryByText(/<script>alert/)).not.toBeInTheDocument()
+  expect(screen.getByLabelText(/^Message/)).toHaveValue('')
 })
 
 test('falls back safely for an unknown inquiry type', async () => {

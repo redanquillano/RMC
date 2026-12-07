@@ -72,7 +72,7 @@ confirmed-current openings**; openings remain in `POSITIONS`. Rules:
 - **Title** = `rename-manifest.csv` `JobTitle`, **verified against actual disk name**, fallback filename stem; `rename-manifest` matching is normalized but links use real names. Original `OldName` + source `Url` are carried; `Status` is reported, **not** used to infer openings.
 - **No invented fields:** no `status`, `category`, `location`, `employmentType`, `summary`, or `salary`.
 - `jobDescriptionsReport` exposes counts + `unmatchedPdfs`, `unmatchedManifestRows`, `discrepancies`, `omittedInvalidPdfs` (nothing auto-fixed); covered by `jobDescriptions.test.ts`.
-- PDFs are **not emailed**; applicants use **Apply Now → `/contact?type=resume&position=<title>`** or submit their own resume. This section does not move/copy PDFs; the sibling `rename-manifest.csv`/`manifest.csv` are source provenance, not generated. **Not** part of `POSITIONS`; `POSITIONS`-based `descriptionFile` rules below are unchanged.
+- PDFs are **not emailed**; applicants use **Apply Now → `/careers#apply`** (reference PDFs are not confirmed openings, so nothing is preselected) or a position-specific **Apply Now → `/careers?position=<title>#apply`** on approved openings, which preselects but does not skip server-side validation. This section does not move/copy PDFs; the sibling `rename-manifest.csv`/`manifest.csv` are source provenance, not generated. **Not** part of `POSITIONS`; `POSITIONS`-based `descriptionFile` rules below are unchanged.
 - Styling reuses `ScrollReveal` `data-reveal(-group)`, `card-interactive`, `motion-reduce`, `focus-visible`, semantic HTML.
 
 ## Job-description PDFs
@@ -81,8 +81,14 @@ confirmed-current openings**; openings remain in `POSITIONS`. Rules:
 2. Set `descriptionFile` to `/careers/<filename>.pdf`.
 3. Confirm the file exists before deploying.
 
-Only `/careers/*.pdf` paths are accepted. Missing, empty, invalid, or non-PDF files hide `View Job Description`. Never generate a placeholder PDF or link to a missing file. Job description PDFs are not emailed; applicants attach their own resume through the existing contact form.
+Only `/careers/*.pdf` paths are accepted. Missing, empty, invalid, or non-PDF files hide `View Job Description`. Never generate a placeholder PDF or link to a missing file. Job description PDFs are not emailed; applicants attach their own resume through the dedicated Careers application form.
 
 ## Applications
 
-Applicants use **Apply Now**, which links to `/contact?type=resume&position=<encoded-job-title>`. The existing contact form and `POST /api/contact` are reused. No separate application form, storage, email provider, or SharePoint integration is added. See `docs/guides/env-variables.md` for Outlook/Resend configuration.
+Recruitment is **separate from the Contact Us form**. The Contact Us page handles general inquiries only; job applications use a **dedicated Careers application form** (`JobApplicationForm`, section `#apply` on `/careers`).
+
+- **Apply Now** on an approved opening → `/careers?position=<encoded-title>#apply`, preselecting that position (sanitized + re-validated server-side; user can change it). Reference-PDF **Apply Now** → `/careers#apply` without preselecting, since those PDFs are not confirmed openings.
+- Form fields: **Full Name** (required), **Email Address** (required, valid), **Position Applying For** (required dropdown; every approved open `POSITIONS` entry as its own option; no free text; **no invented vacancies**), **Resume Upload** (required; PDF/DOC/DOCX; ≤ 4 MB; client + server validation incl. magic bytes; replace/remove; filename shown). Plus Cloudflare Turnstile + honeypot. Loading/success/failure + inline validation; double-submit blocked; success shown only after the email service confirms.
+- **Positions source of truth** is `POSITIONS`. With an empty list, the dropdown is empty, a "no available positions" message is shown, submission is blocked, and the server rejects anyway. **The client must confirm active vacancies** before adding verified `status: 'open'` entries.
+- Submission posts multipart to **`POST /api/careers/apply`** → `processCareersApplication`, which re-validates everything server-side, attaches the actual resume, and sends a careers-specific email via the **existing Resend `sendMail`** to `OUTLOOK_NOTIFY_EMAIL`. No storage, no Microsoft Graph, no direct SharePoint; **Website → Outlook → (external Power Automate) → SharePoint**.
+- Email: subject `[CAREERS APPLICATION] - {Position} - {Applicant Name}`; body labels `Submission Type: Careers Application`, `Full Name`, `Email Address`, `Position Applying For`. See `docs/guides/outlook-sharepoint-automation.md` and `docs/guides/env-variables.md`.

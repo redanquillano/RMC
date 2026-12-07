@@ -41,8 +41,8 @@ export function CareersHero() {
               </Link>
             </Button>
             <Button asChild variant="outline" className="h-11 rounded-full px-6">
-              <Link href="/contact?type=resume" prefetch={false}>
-                Submit Your Resume
+              <Link href="#apply" prefetch={false}>
+                Apply Now
               </Link>
             </Button>
           </div>

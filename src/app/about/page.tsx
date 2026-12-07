@@ -3,6 +3,8 @@ import Image from 'next/image'
 import { Badge } from '@/components/ui/badge'
 import { CertificationsStrip } from '@/features/marketing/components/CertificationsStrip'
 import { CtaSection } from '@/features/marketing/components/CtaSection'
+import { GlobalSupportGlobe } from '@/features/about/components/GlobalSupportGlobe'
+import { OfficeLocationMap } from '@/features/about/components/OfficeLocationMap'
 import { ABOUT } from './content'
 import { AboutSection } from './AboutSection'
 
@@ -46,6 +48,28 @@ export default function AboutPage() {
           </figure>
         </div>
       </section>
+
+      <section
+        id="global-support"
+        className="section-pad border-t border-border/70"
+        aria-labelledby="where-we-provide-services-title"
+        data-reveal=""
+      >
+        <div className="container-page grid items-center gap-10 lg:grid-cols-[1fr_0.85fr] lg:gap-14">
+          <div className="max-w-2xl">
+            <h2
+              id="where-we-provide-services-title"
+              className="text-2xl font-semibold tracking-tight sm:text-3xl"
+            >
+              Where We Provide Our Services
+            </h2>
+            <div aria-hidden="true" className="gold-rule mt-5" />
+          </div>
+          <GlobalSupportGlobe />
+        </div>
+      </section>
+
+      <OfficeLocationMap />
 
       <AboutSection
         id="about-legacy"

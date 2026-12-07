@@ -1,7 +1,11 @@
 import type { InquiryType } from '../constants'
-import { EMAIL_SUBJECT_LABELS, getInquiryEmailLabel, getInquiryLabel } from '../constants'
+import { getInquiryLabel } from '../constants'
 import { escapeHtml, sanitizeHeader } from '@/lib/email/sanitize'
 import { SITE } from '@/lib/site'
+
+/** Clearly identifies general inquiries for Outlook → Power Automate routing. */
+export const GENERAL_INQUIRY_SUBJECT_PREFIX = '[GENERAL INQUIRY]'
+export const GENERAL_INQUIRY_SUBMISSION_TYPE = 'General Inquiry'
 
 export type EmailFileSummary = {
   filename: string
@@ -14,7 +18,6 @@ export type SubmissionSummary = {
   email: string
   phone?: string | null
   company?: string | null
-  position?: string | null
   message: string
   createdAt: string
 }
@@ -53,28 +56,25 @@ export function buildNotificationEmail(
   submission: SubmissionSummary,
   files: EmailFileSummary[]
 ): NotificationEmail {
-  const typeLabel = EMAIL_SUBJECT_LABELS[submission.type]
-  const inquiryLabel = getInquiryEmailLabel(submission.type)
+  const inquiryLabel = getInquiryLabel(submission.type)
   const safeName = sanitizeHeader(submission.name).slice(0, 120)
   const safePhone = sanitizeHeader(displayValue(submission.phone))
   const safeCompany = sanitizeHeader(displayValue(submission.company))
-  const hasPosition = Boolean(submission.position?.trim())
-  const safePosition = hasPosition ? sanitizeHeader(submission.position ?? '').trim() : ''
   const submittedAt = formatDate(submission.createdAt)
-  const subject = `[${typeLabel}] New inquiry from ${safeName}`
+  // Distinct, stable prefix + label so Outlook/Power Automate can route on it.
+  const subject = `${GENERAL_INQUIRY_SUBJECT_PREFIX} - ${inquiryLabel}`
 
   const fileText =
     files.length > 0
       ? files.map((file) => `- ${file.filename} (${formatBytes(file.sizeBytes)})`).join('\n')
       : 'None'
 
-  const text = `New inquiry
-
+  const text = `Submission Type: ${GENERAL_INQUIRY_SUBMISSION_TYPE}
+Inquiry Type: ${inquiryLabel}
 Name: ${safeName}
-Email: ${submission.email}
+Email Address: ${submission.email}
 Phone: ${safePhone}
 Company: ${safeCompany}
-${hasPosition ? `Position applied for: ${safePosition}\n` : ''}Inquiry type: ${inquiryLabel}
 Submitted: ${submittedAt}
 
 Message:
@@ -102,25 +102,23 @@ Reply directly to this email to reach the visitor.`
         <p style="margin:0 0 8px;color:#8a6a2c;font-size:10px;letter-spacing:2.2px;text-transform:uppercase;">${escapeHtml(
           SITE.name
         )}</p>
-        <h1 style="margin:0;font-family:Georgia,serif;font-weight:400;font-size:26px;line-height:1.25;">New ${escapeHtml(
-          inquiryLabel
-        )} inquiry</h1>
+        <h1 style="margin:0;font-family:Georgia,serif;font-weight:400;font-size:26px;line-height:1.25;">New inquiry</h1>
       </td>
     </tr>
     <tr>
       <td style="padding:24px 32px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          ${htmlRow('Submission Type', escapeHtml(GENERAL_INQUIRY_SUBMISSION_TYPE))}
+          ${htmlRow('Inquiry Type', escapeHtml(inquiryLabel))}
           ${htmlRow('Name', escapeHtml(safeName))}
           ${htmlRow(
-            'Email',
+            'Email Address',
             `<a href="mailto:${escapeHtml(submission.email)}" style="color:#8a6a2c;">${escapeHtml(
               submission.email
             )}</a>`
           )}
           ${htmlRow('Phone', escapeHtml(safePhone))}
           ${htmlRow('Company', escapeHtml(safeCompany))}
-          ${hasPosition ? htmlRow('Position applied for', escapeHtml(safePosition)) : ''}
-          ${htmlRow('Inquiry type', escapeHtml(inquiryLabel))}
           ${htmlRow('Submitted', escapeHtml(submittedAt))}
         </table>
 
@@ -155,41 +153,6 @@ export function buildAutoConfirmationEmail(
 ): NotificationEmail {
   const safeName = sanitizeHeader(submission.name).slice(0, 120)
   const subject = `We received your message — ${SITE.name}`
-
-  if (submission.type === 'resume') {
-    const resumeSubject = `We received your resume — ${SITE.name}`
-    const resumeText = `Hi ${safeName},
-
-Thank you for submitting your resume to ${SITE.legalName}. We've received your resume application. Thank you for your interest.
-
-Thank you to all candidates for submitting their resumes. While we carefully review each application, only those selected for an interview will be contacted. We aim to match your skills with the most suitable opportunities as they arise.
-
-If you need to reach us sooner, call ${SITE.phone}.
-
-${SITE.name}
-${SITE.tagline}`
-
-    const resumeHtml = `<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:24px;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;color:#14130f;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e5e0d5;">
-    <tr>
-      <td style="padding:32px;">
-        <p style="margin:0 0 8px;color:#8a6a2c;font-size:10px;letter-spacing:2.2px;text-transform:uppercase;">${escapeHtml(SITE.name)}</p>
-        <h1 style="margin:0 0 18px;font-family:Georgia,serif;font-weight:400;font-size:26px;line-height:1.25;">Thank you, ${escapeHtml(safeName)}.</h1>
-        <p style="margin:0 0 14px;font-size:15px;line-height:1.7;">Thank you for submitting your resume to ${escapeHtml(SITE.legalName)}. We&rsquo;ve received your resume application. Thank you for your interest.</p>
-        <p style="margin:0 0 14px;font-size:15px;line-height:1.7;">Thank you to all candidates for submitting their resumes. While we carefully review each application, only those selected for an interview will be contacted. We aim to match your skills with the most suitable opportunities as they arise.</p>
-        <p style="margin:0;font-size:15px;line-height:1.7;">If you need to reach us sooner, call <a href="${SITE.phoneHref}" style="color:#8a6a2c;">${escapeHtml(SITE.phone)}</a>.</p>
-        <p style="margin:28px 0 0;padding-top:18px;border-top:1px solid #e5e0d5;color:#6b675d;font-size:12px;line-height:1.6;">${escapeHtml(SITE.legalName)}<br>${escapeHtml(SITE.tagline)}</p>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`
-
-    return { subject: resumeSubject, text: resumeText, html: resumeHtml }
-  }
 
   const inquiryLabel = getInquiryLabel(submission.type)
   const text = `Hi ${safeName},

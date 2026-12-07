@@ -20,18 +20,19 @@ describe('buildNotificationEmail', () => {
     const email = buildNotificationEmail(submission, [])
 
     expect(email.subject).not.toMatch(/[\r\n]/)
-    expect(email.subject).toContain('Ada Bcc: attacker@example.com')
+    expect(email.subject).toBe('[GENERAL INQUIRY] - Request for proposal')
     expect(email.text).toContain('Ada Bcc: attacker@example.com')
   })
 
   test('includes the visitor details, inquiry type, and submission time', () => {
     const email = buildNotificationEmail(submission, [])
 
+    expect(email.text).toContain('Submission Type: General Inquiry')
     expect(email.text).toContain('Name: Ada Bcc: attacker@example.com')
-    expect(email.text).toContain('Email: ada@example.com')
-    expect(email.text).toContain('Inquiry type: Request for proposal')
+    expect(email.text).toContain('Email Address: ada@example.com')
+    expect(email.text).toContain('Inquiry Type: Request for proposal')
     expect(email.text).toContain('Submitted:')
-    expect(email.html).toContain('Inquiry type')
+    expect(email.html).toContain('Inquiry Type')
     expect(email.html).toContain('Submitted')
   })
 
@@ -52,31 +53,14 @@ describe('buildNotificationEmail', () => {
     expect(email.text).not.toContain('Submission ID')
   })
 
-  test('clearly identifies resume applications and includes a sanitized position when supplied', () => {
-    const email = buildNotificationEmail(
-      {
-        ...submission,
-        type: 'resume',
-        position: 'Software\r\nEngineer II <script>alert(1)</script>',
-      },
-      []
-    )
+  test('uses the [GENERAL INQUIRY] subject prefix and contains no recruitment fields', () => {
+    const email = buildNotificationEmail(submission, [])
 
-    expect(email.subject).toContain('[Resume Application]')
-    expect(email.text).toContain('Inquiry type: Resume Application')
-    expect(email.text).toContain(
-      'Position applied for: Software Engineer II <script>alert(1)</script>'
-    )
-    expect(email.html).toContain('Position applied for')
-    expect(email.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
-    expect(email.html).not.toContain('<script>alert(1)</script>')
-  })
-
-  test('omits position when it is not supplied', () => {
-    const email = buildNotificationEmail({ ...submission, type: 'resume' }, [])
-
-    expect(email.text).not.toContain('Position applied for:')
-    expect(email.html).not.toContain('Position applied for')
+    expect(email.subject).toBe('[GENERAL INQUIRY] - Request for proposal')
+    expect(email.text).not.toContain('Position applied for')
+    expect(email.text).not.toContain('Resume')
+    expect(email.text).not.toContain('Careers Application')
+    expect(email.text).not.toContain('Submission Type: Careers Application')
   })
 
   test('says no files were attached when the list is empty', () => {
@@ -96,12 +80,10 @@ describe('buildAutoConfirmationEmail', () => {
     expect(email.text).toContain('request for proposal inquiry')
   })
 
-  test('does not promise an interview or response for resume applications', () => {
-    const email = buildAutoConfirmationEmail({ type: 'resume', name: 'Ada Lovelace' })
+  test('contains no recruitment or resume fields', () => {
+    const email = buildAutoConfirmationEmail({ type: 'consultation', name: 'Ada Lovelace' })
 
-    expect(email.text).toContain('only those selected for an interview will be contacted')
-    expect(email.text).not.toContain('will reply within one business day')
-    expect(email.html).not.toContain('will reply within one business day')
-    expect(email.text).not.toMatch(/shortlisted|hired/i)
+    expect(email.text).not.toMatch(/resume/i)
+    expect(email.text).not.toMatch(/interview/i)
   })
 })

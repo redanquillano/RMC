@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/button'
 import type { JobPosition } from '@/features/careers/data/positions'
 
 export function JobCard({ position }: { position: JobPosition }) {
-  const applyHref = `/contact?type=resume&position=${encodeURIComponent(position.title)}`
+  // Position-specific Apply Now → dedicated Careers application form, preselecting
+  // this approved opening. The selection is only a convenience; the server
+  // re-validates the chosen position on submission.
+  const applyHref = `/careers?position=${encodeURIComponent(position.title)}#apply`
 
   return (
     <article className="card-interactive flex h-full flex-col rounded-2xl border border-border/70 bg-card/70 p-5 sm:p-6">

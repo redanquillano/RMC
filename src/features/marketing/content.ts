@@ -8,7 +8,16 @@ export const HOME_HERO = {
 export const CERTIFICATIONS = {
   caption:
     'Certified service-disabled veteran-owned and 8(a) small business, ready to support government and public-sector missions.',
-  alt: 'SBA Service-Disabled Veteran-Owned Certified, SBA 8(a) Certified, Virginia Values Veterans Certified, VSBE Program, and SBR Program seals.',
+  /** Exactly four individual official/local certification assets; no combined five-seal image. */
+  logos: [
+    { src: '/8(a) Certified.jpg', alt: '8(a) Certified' },
+    { src: '/SWAM_LOGO.jpg', alt: 'SWAM logo' },
+    { src: '/VOSB logo.png', alt: 'VOSB logo' },
+    {
+      src: '/Virginia-Values-Veterans-Certified-Company.png',
+      alt: 'Virginia Values Veterans Certified Company',
+    },
+  ],
 } as const
 
 export const SERVICES_INTRO = {
@@ -47,6 +56,4 @@ export const CONTACT_COPY = {
   eyebrow: 'Contact us',
   heading: 'Ready to build your business and win your next federal contract?',
   intro: 'Submit our contact form to request your FREE consultation.',
-  resumeNote:
-    'To submit your resume, partnership inquiry, or request for proposal, use the file upload feature on our contact form.',
 } as const

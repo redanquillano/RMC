@@ -2,7 +2,7 @@
 
 import { useRef, useState, type BaseSyntheticEvent, type ChangeEvent } from 'react'
 import Link from 'next/link'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { CheckCircle2, FileText, Loader2, Upload, X } from 'lucide-react'
@@ -43,17 +43,15 @@ const DEFAULT_VALUES: ContactFormValues = {
   email: '',
   phone: '',
   company: '',
-  position: '',
   message: '',
   website: '',
 }
 
-const FIELD_NAMES = ['type', 'name', 'email', 'phone', 'company', 'position', 'message'] as const
+const FIELD_NAMES = ['type', 'name', 'email', 'phone', 'company', 'message'] as const
 type FieldName = (typeof FIELD_NAMES)[number]
 
 type ContactFormProps = {
   initialValues?: ContactFormValues
-  positionNotice?: boolean
 }
 
 type Status = {
@@ -78,10 +76,7 @@ function safeServerMessage(value: unknown): string | null {
   return message
 }
 
-export function ContactForm({
-  initialValues = DEFAULT_VALUES,
-  positionNotice = false,
-}: ContactFormProps) {
+export function ContactForm({ initialValues = DEFAULT_VALUES }: ContactFormProps) {
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
     defaultValues: initialValues,
@@ -92,7 +87,6 @@ export function ContactForm({
   const [fileError, setFileError] = useState('')
   const [status, setStatus] = useState<Status>({ tone: 'idle', message: '' })
   const [submitted, setSubmitted] = useState(false)
-  const [submittedResume, setSubmittedResume] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
   const [turnstileReset, setTurnstileReset] = useState(0)
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
@@ -125,7 +119,6 @@ export function ContactForm({
 
   const handleReset = () => {
     setSubmitted(false)
-    setSubmittedResume(false)
     setStatus({ tone: 'idle', message: '' })
     setFiles([])
     setFileError('')
@@ -164,7 +157,6 @@ export function ContactForm({
       body.set('email', values.email)
       body.set('phone', values.phone ?? '')
       body.set('company', values.company ?? '')
-      body.set('position', values.type === 'resume' ? (values.position ?? '') : '')
       body.set('message', values.message)
       body.set('website', values.website ?? '')
       body.set('turnstileToken', turnstileToken)
@@ -181,23 +173,18 @@ export function ContactForm({
       const data = isRecord(payload) ? payload : {}
 
       if (response.ok && data.ok === true) {
-        const isResume = values.type === 'resume'
         form.reset(initialValues)
         setFiles([])
         setFileError('')
         setSubmitted(true)
-        setSubmittedResume(isResume)
         setStatus({
           tone: 'success',
-          message: isResume
-            ? 'Your resume has been submitted successfully. Thank you for your interest in ROKU Management Consulting.'
-            : "Thank you. Your message has been received — we'll reply within one business day.",
+          message:
+            "Thank you. Your message has been received — we'll reply within one business day.",
         })
         resetTurnstile()
-        toast.success(isResume ? 'Resume submitted' : 'Message sent', {
-          description: isResume
-            ? 'Thank you for your interest. Only those selected for an interview will be contacted.'
-            : "Thanks for reaching out. We'll reply within one business day.",
+        toast.success('Message sent', {
+          description: "Thanks for reaching out. We'll reply within one business day.",
         })
         return
       }
@@ -232,8 +219,6 @@ export function ContactForm({
   }
 
   const isSubmitting = form.formState.isSubmitting
-  const inquiryType = useWatch({ control: form.control, name: 'type' })
-  const isResume = inquiryType === 'resume'
 
   if (submitted) {
     return (
@@ -241,16 +226,10 @@ export function ContactForm({
         <span className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-primary ring-1 ring-primary/25">
           <CheckCircle2 className="size-5" aria-hidden="true" />
         </span>
-        <h3 className="mt-5 text-xl font-semibold tracking-tight">
-          {submittedResume
-            ? 'Your resume has been submitted successfully.'
-            : 'Thank you for reaching out.'}
-        </h3>
+        <h3 className="mt-5 text-xl font-semibold tracking-tight">Thank you for reaching out.</h3>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          {submittedResume
-            ? 'Thank you for your interest in ROKU Management Consulting. Only those selected for an interview will be contacted.'
-            : "Your message is with our team. We'll reply within one business day."}{' '}
-          For urgent matters, call{' '}
+          {"Your message is with our team. We'll reply within one business day."} For urgent
+          matters, call{' '}
           <a
             href={SITE.phoneHref}
             className="rounded-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -394,41 +373,6 @@ export function ContactForm({
           />
         </div>
 
-        {isResume && (
-          <div className="grid gap-2">
-            {positionNotice && (
-              <p
-                className="rounded-lg border border-primary/20 bg-accent px-3 py-2 text-sm leading-6 text-foreground"
-                role="status"
-              >
-                The requested position is not currently advertised. You can still submit your resume
-                for consideration for future opportunities, or contact us about the situation.
-              </p>
-            )}
-            <FormField
-              control={form.control}
-              name="position"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    Position applied for{' '}
-                    <span className="font-normal text-muted-foreground">(optional)</span>
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      className="h-10"
-                      autoComplete="organization-title"
-                      maxLength={160}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        )}
-
         <FormField
           control={form.control}
           name="message"
@@ -535,10 +479,7 @@ export function ContactForm({
 
         <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            {isResume
-              ? 'We carefully review every resume; only those selected for an interview will be contacted.'
-              : 'We reply within one business day.'}{' '}
-            See our{' '}
+            We reply within one business day. See our{' '}
             <Link
               href="/privacy"
               prefetch={false}
@@ -557,7 +498,7 @@ export function ContactForm({
             ) : (
               <>
                 <Upload className="size-4" aria-hidden="true" />
-                {isResume ? 'Submit application' : 'Submit inquiry'}
+                Submit inquiry
               </>
             )}
           </Button>

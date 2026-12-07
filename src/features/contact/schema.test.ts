@@ -41,21 +41,21 @@ describe('contactFormSchema', () => {
     }
   })
 
-  test('accepts a sanitized optional position applied for', () => {
+  test('rejects the recruitment "resume" inquiry type', () => {
+    const result = contactFormSchema.safeParse({ ...valid, type: 'resume' })
+    expect(result.success).toBe(false)
+  })
+
+  test('ignores recruitment-specific fields such as position', () => {
     const result = contactFormSchema.safeParse({
       ...valid,
-      type: 'resume',
       position: '  Software Engineer II  ',
-      message: 'I would like to apply for this verified role with my resume attached.',
     })
 
     expect(result.success).toBe(true)
-    if (result.success) expect(result.data.position).toBe('Software Engineer II')
-  })
-
-  test('rejects an overlong position', () => {
-    const result = contactFormSchema.safeParse({ ...valid, position: 'x'.repeat(161) })
-    expect(result.success).toBe(false)
+    if (result.success) {
+      expect('position' in result.data).toBe(false)
+    }
   })
 
   test('rejects an unknown inquiry type', () => {

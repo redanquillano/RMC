@@ -1,19 +1,14 @@
-export const INQUIRY_TYPE_VALUES = ['consultation', 'resume', 'partnership', 'rfp'] as const
+// General business inquiries only. Recruitment applications are handled by the
+// dedicated Careers application form (`/careers` + `POST /api/careers/apply`),
+// never through the contact form.
+export const INQUIRY_TYPE_VALUES = ['consultation', 'partnership', 'rfp'] as const
 export type InquiryType = (typeof INQUIRY_TYPE_VALUES)[number]
 
-export const INQUIRY_TYPES: { value: InquiryType; label: string; emailLabel: string }[] = [
-  { value: 'consultation', label: 'Free consultation', emailLabel: 'Consultation' },
-  { value: 'resume', label: 'Submit resume', emailLabel: 'Resume Application' },
-  { value: 'partnership', label: 'Partnership inquiry', emailLabel: 'Partnership' },
-  { value: 'rfp', label: 'Request for proposal', emailLabel: 'RFP' },
+export const INQUIRY_TYPES: { value: InquiryType; label: string }[] = [
+  { value: 'consultation', label: 'Free consultation' },
+  { value: 'partnership', label: 'Partnership inquiry' },
+  { value: 'rfp', label: 'Request for proposal' },
 ]
-
-export const EMAIL_SUBJECT_LABELS: Record<InquiryType, string> = {
-  consultation: 'Consultation',
-  resume: 'Resume Application',
-  partnership: 'Partnership',
-  rfp: 'RFP',
-}
 
 export const MAX_FILES = 3
 export const MAX_FILE_SIZE = 10 * 1024 * 1024
@@ -40,11 +35,6 @@ export const FILE_ACCEPT = [
 
 export function getInquiryLabel(type: InquiryType): string {
   return INQUIRY_TYPES.find((entry) => entry.value === type)?.label ?? 'Inquiry'
-}
-
-export function getInquiryEmailLabel(type: InquiryType): string {
-  if (type === 'resume') return 'Resume Application'
-  return getInquiryLabel(type)
 }
 
 export function validateSelectedFiles(files: File[]): string | null {

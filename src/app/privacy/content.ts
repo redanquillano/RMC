@@ -47,7 +47,7 @@ export const PRIVACY = {
         { type: 'subheading', text: 'Information you provide' },
         {
           type: 'paragraph',
-          text: 'When you use the contact form, we collect the information you choose to give us: your name, email address, optional phone number and company, the type of inquiry, the position you are applying for (if you submit a resume), your message, and any PDF, DOC, or DOCX attachments you choose to include. We also receive information you provide when you contact us by email or phone.',
+          text: 'When you use the contact form, we collect the information you choose to give us: your name, email address, optional phone number and company, the type of inquiry, your message, and any PDF, DOC, or DOCX attachments you choose to include. When you use the separate Careers application form, we collect your full name, email address, the position you are applying for, and your resume (PDF, DOC, or DOCX). We also receive information you provide when you contact us by email or phone.',
         },
         { type: 'subheading', text: 'Information collected automatically' },
         {
@@ -67,7 +67,7 @@ export const PRIVACY = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'We use information to respond to inquiries, process resume submissions, operate and secure the Website, understand Website usage, and meet legal obligations. We do not sell personal information.',
+          text: 'We use information to respond to inquiries, process resume submissions and job applications, operate and secure the Website, understand Website usage, and meet legal obligations. We do not sell personal information.',
         },
         {
           type: 'paragraph',

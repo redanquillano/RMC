@@ -12,10 +12,10 @@ vi.mock('@/features/careers/data/positions', async () => {
 import CareersPage from '@/app/careers/page'
 
 test(
-  'renders the production Careers structure with a single available-positions section',
-  { timeout: 20000 },
-  () => {
-    render(<CareersPage />)
+  'renders the production Careers structure with a single available-positions section + application form',
+  { timeout: 30000 },
+  async () => {
+    render(await CareersPage({ searchParams: Promise.resolve({}) }))
 
     expect(
       screen.getByRole('heading', {
@@ -30,7 +30,17 @@ test(
       'href',
       '#positions'
     )
-    expect(screen.getAllByRole('link', { name: 'Submit Your Resume' }).length).toBeGreaterThan(0)
+    // Apply Now -> dedicated careers application form (no /contact?type=resume)
+    expect(screen.getAllByRole('link', { name: /apply now/i }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('link', { name: 'Submit Your Resume' })).not.toBeInTheDocument()
+    // dedicated application form
+    expect(screen.getByRole('heading', { name: 'Apply for a Position' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Full Name/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Email Address/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Resume Upload/)).toBeInTheDocument()
+    // no active vacancies + submission blocked
+    expect(screen.getByText(/no available positions/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Submit Application' })).toBeDisabled()
     expect(screen.getByRole('heading', { name: 'Available Positions' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Job Descriptions' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'No current openings' })).not.toBeInTheDocument()
@@ -39,7 +49,7 @@ test(
       screen.getByRole('heading', { name: 'Ready to Take the Next Step?' })
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/only those selected for an interview will be contacted/i)
-    ).toBeInTheDocument()
+      screen.getAllByText(/only those selected for an interview will be contacted/i).length
+    ).toBeGreaterThan(0)
   }
 )

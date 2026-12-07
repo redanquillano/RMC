@@ -45,5 +45,6 @@ export const NAV_ITEMS: NavItem[] = [
     })),
   },
   { label: 'Careers', href: '/careers' },
+  { label: 'Partnerships', href: '/partnerships' },
   { label: 'Contact', href: '/contact' },
 ]

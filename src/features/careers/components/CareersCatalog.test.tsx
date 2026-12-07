@@ -21,10 +21,7 @@ describe('CareersCatalog', () => {
 
     expect(screen.getByRole('heading', { name: 'No current openings' })).toBeInTheDocument()
     expect(screen.getByText(/not currently advertising any open positions/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Submit Your Resume' })).toHaveAttribute(
-      'href',
-      '/contact?type=resume'
-    )
+    expect(screen.queryByRole('link', { name: /submit resume/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/Department/)).not.toBeInTheDocument()
   })
@@ -41,7 +38,7 @@ describe('CareersCatalog', () => {
       screen.getByRole('link', { name: 'Apply Now for Acquisition Specialist' })
     ).toHaveAttribute(
       'href',
-      `/contact?type=resume&position=${encodeURIComponent('Acquisition Specialist')}`
+      `/careers?position=${encodeURIComponent('Acquisition Specialist')}#apply`
     )
     expect(screen.queryByRole('link', { name: /View job description/i })).not.toBeInTheDocument()
   })
