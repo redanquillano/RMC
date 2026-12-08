@@ -106,8 +106,8 @@ describe('POST /api/careers/apply', () => {
     })
   })
 
-  test('returns a safe message when no positions are open', async () => {
-    mocks.processCareersApplication.mockResolvedValue({ status: 'no-open-positions' })
+  test('returns a safe message when no positions are listed', async () => {
+    mocks.processCareersApplication.mockResolvedValue({ status: 'no-positions' })
 
     const response = await POST(multipartRequest())
 

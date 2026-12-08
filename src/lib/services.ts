@@ -39,8 +39,8 @@ export const SERVICES: Service[] = [
     description:
       'End-to-end acquisition and grants support, including acquisition planning, source selection, contract administration, regulatory compliance, and closeout.',
     image: {
-      src: '/images/service-acquisition-support.jpg',
-      alt: 'Colleagues reviewing performance charts and planning documents around a table.',
+      src: '/images/service-acquisition-documents.jpg',
+      alt: 'Hands reviewing a contract document beside a laptop.',
     },
     intro:
       'Effective acquisition and grant management is the key to project success in both the public and private sectors. Roku Management Consulting, LLC provides end-to-end support to ensure you achieve efficiency, compliance, and best value.',

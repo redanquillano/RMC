@@ -5,10 +5,7 @@ export function CareersCta() {
   return (
     <section className="section-pad border-t border-border/70" aria-labelledby="careers-cta-title">
       <div className="container-page">
-        <div
-          data-reveal=""
-          className="glass-panel-strong rounded-3xl px-6 py-10 sm:px-9 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-10"
-        >
+        <div className="glass-panel-strong rounded-3xl px-6 py-10 sm:px-9 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
           <div className="max-w-2xl">
             <h2
               id="careers-cta-title"

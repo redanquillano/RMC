@@ -57,8 +57,8 @@ export default function ServicesPage() {
           <figure className="motion-enter motion-enter-delay-1 relative mx-auto w-full max-w-md overflow-hidden rounded-[1.75rem] border border-white/70 bg-muted shadow-[0_30px_90px_-45px_rgba(25,24,19,0.6)] lg:mx-0 lg:justify-self-end">
             <div className="relative aspect-[4/5]">
               <Image
-                src="/images/services-header-strategy.jpg"
-                alt="A consulting team working through performance data around a table."
+                src="/images/services-header-team.jpg"
+                alt="Two professionals reviewing a document together."
                 fill
                 sizes="(max-width: 1024px) 100vw, 36vw"
                 className="object-cover"

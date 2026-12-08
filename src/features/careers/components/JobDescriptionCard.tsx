@@ -10,10 +10,7 @@ export function JobDescriptionCard({ item }: { item: JobDescription }) {
   const applyHref = '/careers#apply'
 
   return (
-    <article
-      className="card-interactive flex h-full flex-col rounded-2xl border border-border/70 bg-card/70 p-5 sm:p-6"
-      data-reveal=""
-    >
+    <article className="card-interactive flex h-full flex-col rounded-2xl border border-border/70 bg-card/70 p-5 sm:p-6">
       <div className="min-w-0">
         <Badge variant="outline" className="rounded-full border-primary/25 bg-accent px-3 py-1">
           <FileText className="size-3.5 text-primary" aria-hidden="true" />

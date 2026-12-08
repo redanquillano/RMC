@@ -31,6 +31,14 @@ test('renders the home hero, services, and contact section', () => {
     screen.getByAltText('Two professionals shaking hands after a consulting meeting.')
   ).toBeInTheDocument()
   expect(
+    screen.getByAltText('A presenter leading a professional training session for seated attendees.')
+  ).toBeInTheDocument()
+  expect(
+    screen.getByAltText(
+      'Three professionals reviewing charts, documents, and a laptop at a planning table.'
+    )
+  ).toBeInTheDocument()
+  expect(
     screen.queryByText('Service-Disabled Veteran-Owned · SBA 8(a) Certified')
   ).not.toBeInTheDocument()
 })

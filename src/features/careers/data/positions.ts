@@ -10,7 +10,6 @@ export type JobPosition = {
   employmentType?: string
   summary?: string
   descriptionFile?: string
-  status: 'open' | 'closed'
 }
 
 /**
@@ -25,15 +24,15 @@ export const POSITIONS: JobPosition[] = [
   // HOW TO ADD A JOB:
   // 1. Add a new object to POSITIONS.
   // 2. Give it a unique, stable `id` (not reused by another position).
-  // 3. Add the approved `title`, `category`, and `status: 'open'`.
+  // 3. Add the approved `title` and `category`.
   // 4. Add `location`, `employmentType`, or `summary` only when verified.
   // 5. Add an approved PDF to public/careers/ if available, then set
   //    `descriptionFile` to '/careers/<descriptive-file-name>.pdf'.
   // 6. Commit and deploy the website.
   //
-  // EDIT AN EXISTING JOB: update only the verified fields; keep `id` stable.
-  // CLOSE A JOB: set `status` to 'closed'; it will disappear from the site.
-  // REMOVE AN EXPIRED JOB: remove its object from POSITIONS. If its PDF is no
+  // Every entry in POSITIONS is displayed and selectable in the application
+  // form. EDIT AN EXISTING JOB: update only the verified fields; keep `id`
+  // stable. REMOVE A JOB: remove its object from POSITIONS. If its PDF is no
   // longer needed, delete the file from public/careers/ as well.
   // ATTACH A PDF JOB DESCRIPTION: upload the real PDF to public/careers/ and
   // set `descriptionFile`; never reference a missing file or create a placeholder.
@@ -72,9 +71,9 @@ function hasExistingJobDescription(descriptionFile: string | undefined): boolean
   return filePath !== null && isValidJobDescriptionPdf(filePath)
 }
 
-/** Open positions only; missing, empty, or invalid job-description PDFs are not linked. */
-export function getOpenPositions(): JobPosition[] {
-  return POSITIONS.filter((position) => position.status === 'open').map((position) => {
+/** All listed positions; missing, empty, or invalid job-description PDFs are not linked. */
+export function getPositions(): JobPosition[] {
+  return POSITIONS.map((position) => {
     if (hasExistingJobDescription(position.descriptionFile)) return position
 
     const positionWithoutDescription = { ...position }
@@ -83,14 +82,11 @@ export function getOpenPositions(): JobPosition[] {
   })
 }
 
-export function findOpenPositionByTitle(title: string): JobPosition | undefined {
+export function findPositionByTitle(title: string): JobPosition | undefined {
   const normalizedTitle = title.trim().toLowerCase()
   if (!normalizedTitle) return undefined
 
-  return POSITIONS.find(
-    (position) =>
-      position.status === 'open' && position.title.trim().toLowerCase() === normalizedTitle
-  )
+  return POSITIONS.find((position) => position.title.trim().toLowerCase() === normalizedTitle)
 }
 
 export function sanitizePositionQuery(value: string): string {

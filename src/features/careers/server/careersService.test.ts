@@ -8,8 +8,8 @@ const mocks = vi.hoisted(() => ({
   getOutlookNotifyRecipients: vi.fn(() => ['outlook-inbox@example.com']),
   verifyTurnstile: vi.fn(async () => true),
   validateUploadedFiles: vi.fn(),
-  getOpenPositions: vi.fn(),
-  findOpenPositionByTitle: vi.fn(),
+  getPositions: vi.fn(),
+  findPositionByTitle: vi.fn(),
 }))
 
 vi.mock('@/lib/email', () => ({ sendMail: mocks.sendMail }))
@@ -19,17 +19,16 @@ vi.mock('@/features/contact/server/files', () => ({
   validateUploadedFiles: mocks.validateUploadedFiles,
 }))
 vi.mock('@/features/careers/data/positions', () => ({
-  getOpenPositions: mocks.getOpenPositions,
-  findOpenPositionByTitle: mocks.findOpenPositionByTitle,
+  getPositions: mocks.getPositions,
+  findPositionByTitle: mocks.findPositionByTitle,
 }))
 
 import { processCareersApplication } from './careersService'
 
-const OPEN_POSITION = {
+const LISTED_POSITION = {
   id: 'analyst-1',
   title: 'Analyst I',
   category: 'Analytics',
-  status: 'open' as const,
 }
 
 const validResume = {
@@ -65,8 +64,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.getOutlookNotifyRecipients.mockReturnValue(['outlook-inbox@example.com'])
   mocks.verifyTurnstile.mockResolvedValue(true)
-  mocks.getOpenPositions.mockReturnValue([OPEN_POSITION])
-  mocks.findOpenPositionByTitle.mockReturnValue(OPEN_POSITION)
+  mocks.getPositions.mockReturnValue([LISTED_POSITION])
+  mocks.findPositionByTitle.mockReturnValue(LISTED_POSITION)
   mocks.validateUploadedFiles.mockResolvedValue({ ok: true, files: [validResume] })
   mocks.sendMail.mockResolvedValue({ id: 'mail-1' })
 })
@@ -76,6 +75,10 @@ describe('processCareersApplication', () => {
     const result = await processCareersApplication({ formData: makeForm() })
 
     expect(result).toEqual({ status: 'ok' })
+    expect(mocks.validateUploadedFiles).toHaveBeenCalledWith(expect.any(Array), {
+      allowedExtensions: ['pdf'],
+      ignoreDeclaredMimeType: true,
+    })
     // notification to Outlook + best-effort confirmation to applicant
     expect(mocks.sendMail).toHaveBeenCalledTimes(2)
 
@@ -108,15 +111,28 @@ describe('processCareersApplication', () => {
   test('rejects invalid resume files and does not send', async () => {
     mocks.validateUploadedFiles.mockResolvedValue({
       ok: false,
-      message: 'Only PDF, DOC, or DOCX files can be uploaded.',
+      message: 'Only PDF files can be uploaded.',
     })
 
     const result = await processCareersApplication({ formData: makeForm() })
 
     expect(result).toEqual({
       status: 'files-invalid',
-      message: 'Only PDF, DOC, or DOCX files can be uploaded.',
+      message: 'Only PDF files can be uploaded.',
     })
+    expect(mocks.sendMail).not.toHaveBeenCalled()
+  })
+
+  test('rejects a resume over 4 MB before validation or sending', async () => {
+    const form = makeForm({}, false)
+    const oversize = new Uint8Array(4 * 1024 * 1024 + 1)
+    oversize.set(Buffer.from('%PDF-1.7'))
+    form.append('resume', new File([oversize], 'large-resume.pdf', { type: 'application/pdf' }))
+
+    const result = await processCareersApplication({ formData: form })
+
+    expect(result).toEqual({ status: 'files-invalid', message: 'Resume must be 4 MB or smaller.' })
+    expect(mocks.validateUploadedFiles).not.toHaveBeenCalled()
     expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 
@@ -154,7 +170,7 @@ describe('processCareersApplication', () => {
   })
 
   test('rejects an unapproved / free-text position even with client data', async () => {
-    mocks.findOpenPositionByTitle.mockReturnValue(undefined)
+    mocks.findPositionByTitle.mockReturnValue(undefined)
 
     const result = await processCareersApplication({
       formData: makeForm({ position: 'CEO (self-appointed)' }),
@@ -165,12 +181,12 @@ describe('processCareersApplication', () => {
     expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 
-  test('blocks submission when no open positions exist', async () => {
-    mocks.getOpenPositions.mockReturnValue([])
+  test('blocks submission when no listed positions exist', async () => {
+    mocks.getPositions.mockReturnValue([])
 
     const result = await processCareersApplication({ formData: makeForm() })
 
-    expect(result).toEqual({ status: 'no-open-positions' })
+    expect(result).toEqual({ status: 'no-positions' })
     expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 

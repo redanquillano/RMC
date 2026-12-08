@@ -4,8 +4,8 @@ import type { JobPosition } from '@/features/careers/data/positions'
 import { JobApplicationForm } from './JobApplicationForm'
 
 const positions: JobPosition[] = [
-  { id: 'analyst-1', title: 'Analyst I', category: 'Analytics', status: 'open' },
-  { id: 'pm-1', title: 'Program Manager', category: 'Operations', status: 'open' },
+  { id: 'analyst-1', title: 'Analyst I', category: 'Analytics' },
+  { id: 'pm-1', title: 'Program Manager', category: 'Operations' },
 ]
 
 const pdfFile = () =>
@@ -30,14 +30,8 @@ describe('JobApplicationForm', () => {
     expect(screen.getByLabelText(/Email Address/)).toHaveAttribute('type', 'email')
     expect(screen.getByLabelText(/Email Address/)).toHaveAttribute('required')
     expect(screen.getByLabelText(/Resume Upload/)).toHaveAttribute('required')
-    expect(screen.getByLabelText(/Resume Upload/)).toHaveAttribute(
-      'accept',
-      expect.stringContaining('.pdf')
-    )
-    expect(screen.getByLabelText(/Resume Upload/)).toHaveAttribute(
-      'accept',
-      expect.stringContaining('.doc')
-    )
+    expect(screen.getByLabelText(/Resume Upload/)).toHaveAttribute('accept', '.pdf,application/pdf')
+    expect(screen.getByText(/PDF only/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Submit Application' })).toBeInTheDocument()
     // no free-text position field; position is a combobox
     expect(screen.getByRole('combobox', { name: /Position Applying For/ })).toBeInTheDocument()
@@ -71,7 +65,9 @@ describe('JobApplicationForm', () => {
     const bad = new File(['not a resume'], 'resume.txt', { type: 'text/plain' })
     fireEvent.change(screen.getByLabelText(/Resume Upload/), { target: { files: [bad] } })
 
-    await waitFor(() => expect(screen.getByText(/Only PDF, DOC, or DOCX/)).toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.getByText(/Only PDF files can be uploaded/)).toBeInTheDocument()
+    )
     expect(screen.queryByText('resume.txt')).not.toBeInTheDocument()
   })
 

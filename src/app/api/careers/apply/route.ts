@@ -56,7 +56,7 @@ export async function POST(request: Request) {
         )
       case 'files-invalid':
         return json({ ok: false, error: result.message, code: 'files-invalid' }, 400)
-      case 'no-open-positions':
+      case 'no-positions':
         return json(
           {
             ok: false,

@@ -43,10 +43,9 @@ describe('JobDescriptionLibrary', () => {
     expect(screen.queryByText(/\bOpen\b/)).not.toBeInTheDocument()
   })
 
-  test('scroll reveal hooks + reduced-motion', () => {
+  test('does not attach scroll-reveal hooks', () => {
     const { container } = render(<JobDescriptionLibrary items={items} />)
-    expect(container.querySelector('[data-reveal-group]')).toBeInTheDocument()
-    expect(container.querySelector('[data-reveal]')).toBeInTheDocument()
+    expect(container.querySelector('[data-reveal], [data-reveal-group]')).toBeNull()
     expect(container.querySelector('.motion-reduce\\:transform-none')).toBeInTheDocument()
   })
 

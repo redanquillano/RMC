@@ -109,17 +109,20 @@ test('uses relevant images with meaningful alt text and no unrelated Capitol her
     })
   ).toBeInTheDocument()
   expect(
-    screen.getByRole('img', { name: 'Two professionals shake hands after a consulting meeting.' })
+    screen.getByRole('img', {
+      name: 'Professionals in a conference room meeting with a presenter at a flip chart.',
+    })
   ).toBeInTheDocument()
   expect(
     screen.getByRole('img', {
-      name: 'A consulting team reviews performance data around a table.',
+      name: 'IT professional working at a dual-monitor workstation.',
     })
   ).toBeInTheDocument()
 
   expect(container.querySelector('img[src*="about-us-capitol"]')).toBeNull()
-  expect(container.querySelector('img[src*="service-information-technology"]')).toBeNull()
-  expect(container.querySelector('img[src*="services-header-strategy"]')).toBeInTheDocument()
+  expect(container.querySelector('img[src*="service-information-technology"]')).toBeInTheDocument()
+  expect(container.querySelector('img[src*="services-header-strategy"]')).toBeNull()
+  expect(container.querySelector('img[src*="contact-consultation-handshake"]')).toBeNull()
 
   const figureSources = [...figures]
     .map((figure) => figure.querySelector('img')?.getAttribute('src'))

@@ -11,6 +11,8 @@ const HERO_GALLERY = [
     label: 'Strategy',
     position: 'top-[66%] left-0 -rotate-[5deg] hover:-rotate-[3deg] sm:top-[63%]',
     caption: 'bottom-2.5 left-3 sm:bottom-3 sm:left-3.5',
+    widthClass: 'w-[56%] sm:w-[47%]',
+    sizes: '(max-width: 639px) 56vw, (max-width: 1023px) 34vw, 18vw',
   },
   {
     src: '/images/contact-consultation-handshake.jpg',
@@ -18,6 +20,26 @@ const HERO_GALLERY = [
     label: 'Partnership',
     position: 'top-[70%] right-0 rotate-[4deg] hover:rotate-[2deg] sm:top-[68%]',
     caption: 'right-3 bottom-2.5 sm:right-3.5 sm:bottom-3',
+    widthClass: 'w-[56%] sm:w-[47%]',
+    sizes: '(max-width: 639px) 56vw, (max-width: 1023px) 34vw, 18vw',
+  },
+  {
+    src: '/images/hero-professional-training.jpg',
+    alt: 'A presenter leading a professional training session for seated attendees.',
+    label: 'Training',
+    position: 'top-[7%] left-0 -rotate-[4deg] hover:-rotate-[2deg]',
+    caption: 'bottom-2.5 left-3 sm:bottom-3 sm:left-3.5',
+    widthClass: 'hidden w-[47%] sm:block sm:w-[47%]',
+    sizes: '(max-width: 1023px) 36vw, 19vw',
+  },
+  {
+    src: '/images/hero-program-planning.jpg',
+    alt: 'Three professionals reviewing charts, documents, and a laptop at a planning table.',
+    label: 'Planning',
+    position: 'top-[15%] right-0 rotate-[3.5deg] hover:rotate-[1.5deg]',
+    caption: 'right-3 bottom-2.5 sm:right-3.5 sm:bottom-3',
+    widthClass: 'hidden w-[47%] sm:block sm:w-[47%]',
+    sizes: '(max-width: 1023px) 36vw, 19vw',
   },
 ] as const
 
@@ -104,13 +126,13 @@ export function Hero() {
             {HERO_GALLERY.map((photo) => (
               <figure
                 key={photo.src}
-                className={`group absolute z-10 aspect-[3/2] w-[56%] overflow-hidden rounded-2xl border border-white/70 bg-muted shadow-[0_26px_60px_-32px_rgba(25,24,19,0.6)] transition-[transform,translate,rotate,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-primary/35 hover:shadow-[0_34px_75px_-32px_rgba(25,24,19,0.65)] sm:w-[47%] ${photo.position}`}
+                className={`group absolute z-10 aspect-[3/2] overflow-hidden rounded-2xl border border-white/70 bg-muted shadow-[0_26px_60px_-32px_rgba(25,24,19,0.6)] transition-[transform,translate,rotate,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-primary/35 hover:shadow-[0_34px_75px_-32px_rgba(25,24,19,0.65)] ${photo.widthClass} ${photo.position}`}
               >
                 <Image
                   src={photo.src}
                   alt={photo.alt}
                   fill
-                  sizes="(max-width: 639px) 56vw, (max-width: 1023px) 34vw, 18vw"
+                  sizes={photo.sizes}
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                 />
                 <div

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import {
-  findOpenPositionByTitle,
-  getOpenPositions,
+  findPositionByTitle,
+  getPositions,
   sanitizePositionQuery,
 } from '@/features/careers/data/positions'
 import { CareersHero } from '@/features/careers/components/CareersHero'
@@ -34,22 +34,22 @@ function firstParam(value: SearchParamValue): string {
 }
 
 export default async function CareersPage({ searchParams }: { searchParams?: SearchParams }) {
-  const openPositions = getOpenPositions()
+  const positions = getPositions()
   const params = searchParams ? await searchParams : {}
 
   // Optional preselection. The query value only preselects a dropdown option; it
-  // is sanitized, must match an approved open position, and is re-validated
+  // is sanitized, must match an approved listed position, and is re-validated
   // server-side on submission. Unknown values silently preselect nothing.
   const requestedPosition = sanitizePositionQuery(firstParam(params.position))
   const initialPosition = requestedPosition
-    ? (findOpenPositionByTitle(requestedPosition)?.title ?? '')
+    ? (findPositionByTitle(requestedPosition)?.title ?? '')
     : ''
 
   return (
     <>
       <CareersHero />
-      <AvailablePositions positions={openPositions} items={JOB_DESCRIPTIONS} />
-      <JobApplicationFormSection positions={openPositions} initialPosition={initialPosition} />
+      <AvailablePositions positions={positions} items={JOB_DESCRIPTIONS} />
+      <JobApplicationFormSection positions={positions} initialPosition={initialPosition} />
       <ApplicationProcess />
       <CareersCta />
     </>
@@ -60,7 +60,7 @@ function JobApplicationFormSection({
   positions,
   initialPosition,
 }: {
-  positions: ReturnType<typeof getOpenPositions>
+  positions: ReturnType<typeof getPositions>
   initialPosition: string
 }) {
   return (
@@ -70,7 +70,7 @@ function JobApplicationFormSection({
       aria-labelledby="apply-title"
     >
       <div className="container-page">
-        <div className="max-w-2xl" data-reveal="">
+        <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Careers</p>
           <h2 id="apply-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Apply for a Position

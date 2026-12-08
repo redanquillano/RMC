@@ -22,7 +22,7 @@ export function AvailablePositions({
       aria-labelledby="positions-title"
     >
       <div className="container-page">
-        <div className="max-w-3xl" data-reveal="">
+        <div className="max-w-3xl">
           <h2 id="positions-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Available Positions
           </h2>
@@ -47,7 +47,6 @@ export function AvailablePositions({
         ) : (
           <ul
             className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-            data-reveal-group=""
             aria-label={`${items.length} available positions`}
           >
             {items.map((item) => (

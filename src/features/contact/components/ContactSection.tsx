@@ -72,8 +72,8 @@ export function ContactSection({ id, headingAs = 'h2', page = false, form }: Con
           <figure className="relative mt-8 overflow-hidden rounded-2xl border border-white/70 bg-muted shadow-[0_24px_70px_-42px_rgba(25,24,19,0.55)]">
             <div className="relative aspect-[16/10]">
               <Image
-                src="/images/contact-consultation-handshake.jpg"
-                alt="Two professionals shaking hands during a consultation meeting."
+                src="/images/contact-consultation-meeting.jpg"
+                alt="Three professionals reviewing documents together in a bright office."
                 fill
                 sizes="(max-width: 1024px) 100vw, 42vw"
                 className="object-cover"

@@ -5,7 +5,7 @@ const APPLICATION_STEPS = [
   'Explore the available positions.',
   'Review the job description PDF, if provided.',
   'Select Apply Now.',
-  'Complete the Careers application form and attach your resume (PDF, DOC, or DOCX).',
+  'Complete the Careers application form and attach your resume (PDF only).',
   'Submit your application.',
 ]
 
@@ -16,7 +16,7 @@ export function ApplicationProcess() {
       aria-labelledby="how-to-apply-title"
     >
       <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-        <div className="max-w-xl" data-reveal="">
+        <div className="max-w-xl">
           <h2 id="how-to-apply-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">
             How to Apply
           </h2>
@@ -24,11 +24,10 @@ export function ApplicationProcess() {
           <p className="mt-5 text-base leading-7 text-muted-foreground">{APPLICATION_POLICY}</p>
         </div>
 
-        <ol className="grid gap-3" data-reveal-group="">
+        <ol className="grid gap-3">
           {APPLICATION_STEPS.map((step, index) => (
             <li
               key={step}
-              data-reveal=""
               className="grid grid-cols-[auto_1fr] items-start gap-4 rounded-2xl border border-border/70 bg-card/70 p-4 sm:p-5"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-primary ring-1 ring-primary/20">

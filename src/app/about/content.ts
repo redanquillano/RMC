@@ -71,8 +71,8 @@ export const ABOUT = {
     links:
       'For more on how we can support your organization, explore our services, review our solutions, or see the organizations we work with.',
     image: {
-      src: '/images/contact-consultation-handshake.jpg',
-      alt: 'Two professionals shake hands after a consulting meeting.',
+      src: '/images/about-who-we-serve-meeting.jpg',
+      alt: 'Professionals in a conference room meeting with a presenter at a flip chart.',
     },
   },
   technology: {
@@ -81,8 +81,8 @@ export const ABOUT = {
     linkLabel: 'Explore our information technology services',
     linkHref: '/services/information-technology',
     image: {
-      src: '/images/services-header-strategy.jpg',
-      alt: 'A consulting team reviews performance data around a table.',
+      src: '/images/service-information-technology.jpg',
+      alt: 'IT professional working at a dual-monitor workstation.',
     },
   },
   certifications: {

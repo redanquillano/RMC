@@ -20,6 +20,11 @@ export type FileValidationResult =
   | { ok: true; files: ValidatedFile[] }
   | { ok: false; message: string }
 
+export type ValidateUploadedFilesOptions = {
+  allowedExtensions?: readonly AllowedExtension[]
+  ignoreDeclaredMimeType?: boolean
+}
+
 const OLE_SIGNATURE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
 
 function extensionOf(filename: string): string {
@@ -66,7 +71,12 @@ function hasExpectedMagic(extension: AllowedExtension, buffer: Buffer): boolean 
   )
 }
 
-export async function validateUploadedFiles(files: File[]): Promise<FileValidationResult> {
+export async function validateUploadedFiles(
+  files: File[],
+  options: ValidateUploadedFilesOptions = {}
+): Promise<FileValidationResult> {
+  const allowedExtensions = options.allowedExtensions ?? ALLOWED_EXTENSIONS
+  const isPdfOnly = allowedExtensions.length === 1 && allowedExtensions[0] === 'pdf'
   const nonEmpty = files.filter((file) => file.size > 0 || file.name.length > 0)
 
   if (nonEmpty.length > MAX_FILES) {
@@ -85,14 +95,20 @@ export async function validateUploadedFiles(files: File[]): Promise<FileValidati
     }
 
     const extension = extensionOf(file.name)
-    if (!ALLOWED_EXTENSIONS.includes(extension as AllowedExtension)) {
-      return { ok: false, message: 'Only PDF, DOC, or DOCX files can be uploaded.' }
+    if (!allowedExtensions.includes(extension as AllowedExtension)) {
+      return {
+        ok: false,
+        message: isPdfOnly
+          ? 'Only PDF files can be uploaded.'
+          : 'Only PDF, DOC, or DOCX files can be uploaded.',
+      }
     }
 
     const allowedExtension = extension as AllowedExtension
     const canonicalMime = MIME_BY_EXTENSION[allowedExtension]
     const providedMime = file.type.toLowerCase()
     if (
+      !options.ignoreDeclaredMimeType &&
       providedMime &&
       providedMime !== 'application/octet-stream' &&
       providedMime !== canonicalMime
@@ -110,7 +126,9 @@ export async function validateUploadedFiles(files: File[]): Promise<FileValidati
     if (!hasExpectedMagic(allowedExtension, buffer)) {
       return {
         ok: false,
-        message: 'One of the selected files does not appear to be a valid PDF, DOC, or DOCX file.',
+        message: isPdfOnly
+          ? 'The selected file does not appear to be a valid PDF.'
+          : 'One of the selected files does not appear to be a valid PDF, DOC, or DOCX file.',
       }
     }
 

@@ -6,7 +6,7 @@ vi.mock('@/features/careers/data/positions', async () => {
   const actual = await vi.importActual<typeof import('@/features/careers/data/positions')>(
     '@/features/careers/data/positions'
   )
-  return { ...actual, getOpenPositions: vi.fn(() => []) }
+  return { ...actual, getPositions: vi.fn(() => []) }
 })
 
 import CareersPage from '@/app/careers/page'
@@ -15,7 +15,9 @@ test(
   'renders the production Careers structure with a single available-positions section + application form',
   { timeout: 30000 },
   async () => {
-    render(await CareersPage({ searchParams: Promise.resolve({}) }))
+    const { container } = render(await CareersPage({ searchParams: Promise.resolve({}) }))
+
+    expect(container.querySelector('[data-reveal], [data-reveal-group]')).toBeNull()
 
     expect(
       screen.getByRole('heading', {

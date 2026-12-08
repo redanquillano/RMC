@@ -1,9 +1,11 @@
 import 'server-only'
 import { getOutlookNotifyRecipients } from '@/lib/env'
 import { sendMail, type MailAttachment } from '@/lib/email'
-import { findOpenPositionByTitle, getOpenPositions } from '@/features/careers/data/positions'
-// Reuse the shared, already-audited upload validation (extension + MIME + magic
-// bytes + size caps + filename sanitization + in-memory Buffer; no persistence).
+import { findPositionByTitle, getPositions } from '@/features/careers/data/positions'
+import { MAX_TOTAL_FILE_SIZE } from '@/features/contact/constants'
+// Reuse the shared, already-audited upload validation (extension + magic bytes
+// + size caps + filename sanitization + in-memory Buffer; no persistence).
+// Careers resumes are PDF-only; the declared MIME type is not trusted.
 import { validateUploadedFiles, type ValidatedFile } from '@/features/contact/server/files'
 // Reuse the shared anti-spam controls: Cloudflare Turnstile + honeypot pattern.
 import { verifyTurnstile } from '@/features/contact/server/turnstile'
@@ -30,7 +32,7 @@ export type CareersApplicationResult =
   | { status: 'invalid'; fields: Record<string, string> }
   | { status: 'turnstile-failed' }
   | { status: 'files-invalid'; message: string }
-  | { status: 'no-open-positions' }
+  | { status: 'no-positions' }
   | { status: 'error' }
 
 type ProcessInput = {
@@ -76,15 +78,15 @@ export async function processCareersApplication({
   }
 
   // Server-side approved-position check. Client choice + query params are not
-  // trusted; only an approved, currently open POSITIONS entry passes. With no
-  // active vacancies, `getOpenPositions()` is empty and nothing can match.
-  const openPositions = getOpenPositions()
-  if (openPositions.length === 0) {
-    return { status: 'no-open-positions' }
+  // trusted; only a listed POSITIONS entry passes. Every listed position is
+  // selectable; there is no open/closed gate.
+  const positions = getPositions()
+  if (positions.length === 0) {
+    return { status: 'no-positions' }
   }
-  const matched = findOpenPositionByTitle(parsed.data.position)
+  const matched = findPositionByTitle(parsed.data.position)
   if (!matched) {
-    return { status: 'invalid', fields: { position: 'Choose an available position.' } }
+    return { status: 'invalid', fields: { position: 'Choose a position.' } }
   }
   const canonicalPosition = matched.title
 
@@ -105,7 +107,15 @@ export async function processCareersApplication({
     }
   }
 
-  const fileResult = await validateUploadedFiles(resumeEntries)
+  const resumeEntry = resumeEntries[0]
+  if (!resumeEntry || resumeEntry.size > MAX_TOTAL_FILE_SIZE) {
+    return { status: 'files-invalid', message: 'Resume must be 4 MB or smaller.' }
+  }
+
+  const fileResult = await validateUploadedFiles(resumeEntries, {
+    allowedExtensions: ['pdf'],
+    ignoreDeclaredMimeType: true,
+  })
   if (!fileResult.ok) {
     return { status: 'files-invalid', message: fileResult.message }
   }

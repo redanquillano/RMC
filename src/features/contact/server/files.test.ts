@@ -45,6 +45,53 @@ describe('validateUploadedFiles', () => {
     }
   })
 
+  test('PDF-only mode accepts a genuine PDF by content even with a wrong declared MIME type', async () => {
+    const result = await validateUploadedFiles([file(pdf, 'resume.pdf', 'text/plain')], {
+      allowedExtensions: ['pdf'],
+      ignoreDeclaredMimeType: true,
+    })
+
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.files[0]?.mimeType).toBe('application/pdf')
+  })
+
+  test('PDF-only mode rejects DOC and DOCX files', async () => {
+    await expect(
+      validateUploadedFiles([file(doc, 'resume.doc', 'application/msword')], {
+        allowedExtensions: ['pdf'],
+        ignoreDeclaredMimeType: true,
+      })
+    ).resolves.toEqual({ ok: false, message: 'Only PDF files can be uploaded.' })
+
+    await expect(
+      validateUploadedFiles(
+        [
+          file(
+            docx,
+            'resume.docx',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          ),
+        ],
+        { allowedExtensions: ['pdf'], ignoreDeclaredMimeType: true }
+      )
+    ).resolves.toEqual({ ok: false, message: 'Only PDF files can be uploaded.' })
+  })
+
+  test('PDF-only mode rejects a renamed non-PDF file', async () => {
+    await expect(
+      validateUploadedFiles(
+        [file(Buffer.from('not actually a pdf'), 'fake.pdf', 'application/pdf')],
+        {
+          allowedExtensions: ['pdf'],
+          ignoreDeclaredMimeType: true,
+        }
+      )
+    ).resolves.toEqual({
+      ok: false,
+      message: 'The selected file does not appear to be a valid PDF.',
+    })
+  })
+
   test('rejects more than three files', async () => {
     const result = await validateUploadedFiles([
       file(pdf, 'a.pdf', 'application/pdf'),

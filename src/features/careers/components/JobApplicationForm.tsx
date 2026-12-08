@@ -12,11 +12,7 @@ import {
   careersApplicationSchema,
   type CareersApplicationValues,
 } from '@/features/careers/schema'
-import {
-  FILE_ACCEPT,
-  MAX_TOTAL_FILE_SIZE,
-  validateSelectedFiles,
-} from '@/features/contact/constants'
+import { MAX_TOTAL_FILE_SIZE } from '@/features/contact/constants'
 import { SITE } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -51,13 +47,29 @@ const FIELD_NAMES = ['fullName', 'email', 'position'] as const
 type FieldName = (typeof FIELD_NAMES)[number]
 
 const MAX_RESUME_LABEL_MB = MAX_TOTAL_FILE_SIZE / (1024 * 1024)
+const CAREERS_RESUME_ACCEPT = '.pdf,application/pdf'
+
+function validateCareersResume(file: File): string | null {
+  if (file.size === 0) return 'The selected resume is empty.'
+  if (file.size > MAX_TOTAL_FILE_SIZE) return 'Resume must be 4 MB or smaller.'
+
+  const extension = file.name.split('.').pop()?.toLowerCase()
+  if (extension !== 'pdf') return 'Only PDF files can be uploaded.'
+
+  const mime = file.type.toLowerCase()
+  if (mime && mime !== 'application/octet-stream' && mime !== 'application/pdf') {
+    return 'Only PDF files can be uploaded.'
+  }
+
+  return null
+}
 
 type Status = { tone: 'idle' | 'error' | 'success'; message: string }
 
 type JobApplicationFormProps = {
-  /** Approved, currently open positions from `getOpenPositions()`. */
+  /** Approved listed positions from `getPositions()`. */
   positions: JobPosition[]
-  /** Optional preselected position; only honored if it matches an approved open position. */
+  /** Optional preselected position; only honored if it matches a listed position. */
   initialPosition?: string
 }
 
@@ -112,7 +124,7 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
     if (selected.length === 0) return
 
     const file = selected[0]!
-    const error = validateSelectedFiles([file])
+    const error = validateCareersResume(file)
     if (error) {
       setFileError(error)
       setResume(null)
@@ -174,14 +186,14 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
     }
 
     if (!resume) {
-      const message = 'Please attach your resume (PDF, DOC, or DOCX).'
+      const message = 'Please attach your resume (PDF only).'
       setFileError(message)
       setStatus({ tone: 'error', message })
       toast.error('Resume required', { description: message })
       return
     }
 
-    const resumeError = validateSelectedFiles([resume])
+    const resumeError = validateCareersResume(resume)
     if (resumeError) {
       setFileError(resumeError)
       setStatus({ tone: 'error', message: resumeError })
@@ -422,7 +434,7 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
             id="careers-resume"
             name={CAREERS_RESUME_FIELD}
             type="file"
-            accept={FILE_ACCEPT}
+            accept={CAREERS_RESUME_ACCEPT}
             onChange={handleResumeChange}
             required
             aria-required="true"
@@ -431,8 +443,8 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
             className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground"
           />
           <p id="careers-resume-hint" className="text-xs leading-5 text-muted-foreground">
-            Required. PDF, DOC, or DOCX · up to {MAX_RESUME_LABEL_MB} MB. Choose another file to
-            replace, or remove it below.
+            Required. PDF only · up to {MAX_RESUME_LABEL_MB} MB. Choose another file to replace, or
+            remove it below.
           </p>
 
           {resume && (

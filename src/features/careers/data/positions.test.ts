@@ -7,8 +7,8 @@ vi.mock('server-only', () => ({}))
 
 import {
   POSITIONS,
-  findOpenPositionByTitle,
-  getOpenPositions,
+  findPositionByTitle,
+  getPositions,
   isValidJobDescriptionPdf,
   sanitizePositionQuery,
 } from './positions'
@@ -18,41 +18,39 @@ beforeEach(() => {
 })
 
 describe('careers positions', () => {
-  test('keeps the production catalog empty until verified openings are added', () => {
+  test('keeps the production catalog empty until verified listings are added', () => {
     expect(POSITIONS).toEqual([])
-    expect(getOpenPositions()).toEqual([])
+    expect(getPositions()).toEqual([])
   })
 
-  test('returns only open positions and hides a missing job-description PDF', () => {
+  test('returns every listed position and hides a missing job-description PDF', () => {
     POSITIONS.push(
       {
-        id: 'verified-open-role',
-        title: 'Verified Open Role',
+        id: 'verified-role',
+        title: 'Verified Role',
         category: 'Verified Category',
-        status: 'open',
         descriptionFile: '/careers/missing-job-description.pdf',
       },
-      { id: 'closed-role', title: 'Closed Role', category: 'Verified Category', status: 'closed' }
+      { id: 'second-role', title: 'Second Role', category: 'Verified Category' }
     )
 
-    const openPositions = getOpenPositions()
+    const positions = getPositions()
 
-    expect(openPositions).toHaveLength(1)
-    expect(openPositions[0]?.title).toBe('Verified Open Role')
-    expect(openPositions[0]?.descriptionFile).toBeUndefined()
+    expect(positions).toHaveLength(2)
+    expect(positions.map((position) => position.title)).toEqual(['Verified Role', 'Second Role'])
+    expect(positions[0]?.descriptionFile).toBeUndefined()
   })
 
-  test('matches an open title without trusting arbitrary query text', () => {
+  test('matches a listed title without trusting arbitrary query text', () => {
     POSITIONS.push({
-      id: 'open-role',
-      title: 'Open Role',
+      id: 'listed-role',
+      title: 'Listed Role',
       category: 'Category',
-      status: 'open',
     })
 
-    expect(findOpenPositionByTitle(' open role ')?.id).toBe('open-role')
-    expect(findOpenPositionByTitle('<script>alert(1)</script>')).toBeUndefined()
-    expect(findOpenPositionByTitle('Closed Role')).toBeUndefined()
+    expect(findPositionByTitle(' listed role ')?.id).toBe('listed-role')
+    expect(findPositionByTitle('<script>alert(1)</script>')).toBeUndefined()
+    expect(findPositionByTitle('Unlisted Role')).toBeUndefined()
   })
 
   test('rejects empty or invalid PDFs and accepts a real PDF header', () => {

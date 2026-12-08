@@ -10,7 +10,6 @@ const basePosition: JobPosition = {
   location: 'Verified location',
   employmentType: 'Verified employment type',
   summary: 'Verified summary.',
-  status: 'open',
 }
 
 afterEach(cleanup)
@@ -27,7 +26,9 @@ describe('CareersCatalog', () => {
   })
 
   test('renders only supplied metadata and encodes Apply Now job titles', () => {
-    render(<CareersCatalog positions={[basePosition]} />)
+    const { container } = render(<CareersCatalog positions={[basePosition]} />)
+
+    expect(container.querySelector('[data-reveal], [data-reveal-group]')).toBeNull()
 
     expect(screen.getByText('Acquisition Specialist')).toBeInTheDocument()
     expect(screen.getByText('Acquisition Support')).toBeInTheDocument()
@@ -50,9 +51,8 @@ describe('CareersCatalog', () => {
         id: 'role-2',
         title: 'Program Manager',
         category: 'Program Management',
-        status: 'open',
       },
-      { id: 'role-3', title: 'Recruiter', category: 'Human Resources', status: 'open' },
+      { id: 'role-3', title: 'Recruiter', category: 'Human Resources' },
     ]
 
     render(<CareersCatalog positions={positions} />)

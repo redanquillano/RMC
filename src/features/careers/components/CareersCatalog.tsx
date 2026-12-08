@@ -100,9 +100,9 @@ export function CareersCatalog({ positions }: { positions: JobPosition[] }) {
           </p>
         </div>
       ) : (
-        <ul className="grid gap-4" data-reveal-group="">
+        <ul className="grid gap-4">
           {results.map((position) => (
-            <li key={position.id} data-reveal="">
+            <li key={position.id}>
               <JobCard position={position} />
             </li>
           ))}

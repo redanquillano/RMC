@@ -13,7 +13,7 @@ export function JobDescriptionLibrary({ items }: { items: JobDescription[] }) {
       aria-labelledby="job-descriptions-title"
     >
       <div className="container-page">
-        <div className="max-w-3xl" data-reveal="">
+        <div className="max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             Resources
           </p>
@@ -40,7 +40,6 @@ export function JobDescriptionLibrary({ items }: { items: JobDescription[] }) {
         ) : (
           <ul
             className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-            data-reveal-group=""
             aria-label={`${items.length} job descriptions`}
           >
             {items.map((item) => (

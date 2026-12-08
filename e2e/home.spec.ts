@@ -16,13 +16,13 @@ test('loads the home page', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Contact us' }).first()).toBeVisible()
 })
 
-test('layers a centered master photo above two descending supporting photos', async ({ page }) => {
+test('layers a centered master photo above four supporting photos', async ({ page }) => {
   await page.goto('/')
 
   const hero = page.locator('section[aria-labelledby="hero-title"]')
   const figures = hero.locator('figure')
 
-  await expect(figures).toHaveCount(3)
+  await expect(figures).toHaveCount(5)
   await expect(
     hero.getByText('Service-Disabled Veteran-Owned · SBA 8(a) Certified', { exact: true })
   ).toHaveCount(0)
@@ -49,7 +49,21 @@ test('layers a centered master photo above two descending supporting photos', as
   const zIndexes = await figures.evaluateAll((elements) =>
     elements.map((element) => getComputedStyle(element).zIndex)
   )
-  expect(zIndexes).toEqual(['20', '10', '10'])
+  expect(zIndexes).toEqual(['20', '10', '10', '10', '10'])
+
+  const [upperLeftBox, upperRightBox] = await Promise.all(
+    [figures.nth(3), figures.nth(4)].map((figure) => figure.boundingBox())
+  )
+  if (!upperLeftBox || !upperRightBox) throw new Error('Upper hero gallery did not render')
+
+  await expect(figures.nth(3)).toBeVisible()
+  await expect(figures.nth(4)).toBeVisible()
+  expect(upperLeftBox.x).toBeLessThan(masterBox.x)
+  expect(upperRightBox.x + upperRightBox.width).toBeGreaterThan(masterBox.x + masterBox.width)
+  expect(upperLeftBox.y).toBeGreaterThan(masterBox.y)
+  expect(upperRightBox.y).toBeGreaterThan(upperLeftBox.y)
+  expect(upperLeftBox.y).toBeLessThan(leftBox.y)
+  expect(upperRightBox.y).toBeLessThan(rightBox.y)
 
   const masterIsCentered = await figures.nth(0).evaluate((element) => {
     const parent = element.parentElement
@@ -67,6 +81,28 @@ test('layers a centered master photo above two descending supporting photos', as
   // Hover the visible lower-left area, which is not covered by the master photo.
   await strategyFigure.hover({ position: { x: 20, y: 120 } })
   await expect(strategyCaption).toHaveCSS('opacity', '1')
+})
+
+test('shows only the original three hero photographs on narrow mobile screens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+
+  const hero = page.locator('section[aria-labelledby="hero-title"]')
+  const figures = hero.locator('figure')
+
+  await expect(figures).toHaveCount(5)
+  await expect(figures.nth(0)).toBeVisible()
+  await expect(figures.nth(1)).toBeVisible()
+  await expect(figures.nth(2)).toBeVisible()
+  await expect(figures.nth(3)).toBeHidden()
+  await expect(figures.nth(4)).toBeHidden()
+
+  const hasHorizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+  )
+  expect(hasHorizontalOverflow).toBe(false)
 })
 
 test('skip link moves focus to the main landmark', async ({ page }) => {
