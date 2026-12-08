@@ -119,11 +119,7 @@ function getLocationFill(
         : JURISDICTION_FILL
   }
 
-  return isSelected
-    ? SUPPORTED_FILL_SELECTED
-    : isHovered
-      ? SUPPORTED_FILL_HOVER
-      : SUPPORTED_FILL
+  return isSelected ? SUPPORTED_FILL_SELECTED : isHovered ? SUPPORTED_FILL_HOVER : SUPPORTED_FILL
 }
 
 export type GlobalSupportMapClientProps = {
@@ -360,9 +356,7 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
       setIsZoomed(true)
       setViewMode('custom')
 
-      animateView(
-        getMapViewForBounds(feature.bounds, location.kind === 'country' ? 18 : 12)
-      )
+      animateView(getMapViewForBounds(feature.bounds, location.kind === 'country' ? 18 : 12))
     },
     [animateView, mapFeatureByLocationId]
   )
@@ -706,10 +700,7 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
   )
 
   return (
-    <div
-      className="min-w-0 space-y-6"
-      onKeyDown={handleRootKeyDown}
-    >
+    <div className="min-w-0 space-y-6" onKeyDown={handleRootKeyDown}>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.85fr)] lg:items-start">
         <figure
           ref={figureRef}
@@ -735,12 +726,11 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
               <title id={titleId}>Service coverage and headquarters map</title>
               <desc id={descId}>
                 Interactive flat map with raised geographic shapes. Supported countries:{' '}
-                {SUPPORTED_COUNTRY_NAMES}. Supported
-                U.S. states: {SUPPORTED_STATE_NAMES}. U.S. jurisdictions: {SUPPORTED_JURISDICTION_NAMES}.
-                The ROKU headquarters marker is at {OFFICE_LOCATION.formattedAddress}. Drag to pan;
-                pinch or scroll to zoom; use the arrow keys, plus, minus, and zero keys, or the
-                on-screen controls. The location directory below lists every coverage location
-                without needing to hover.
+                {SUPPORTED_COUNTRY_NAMES}. Supported U.S. states: {SUPPORTED_STATE_NAMES}. U.S.
+                jurisdictions: {SUPPORTED_JURISDICTION_NAMES}. The ROKU headquarters marker is at{' '}
+                {OFFICE_LOCATION.formattedAddress}. Drag to pan; pinch or scroll to zoom; use the
+                arrow keys, plus, minus, and zero keys, or the on-screen controls. The location
+                directory below lists every coverage location without needing to hover.
               </desc>
 
               <defs>
@@ -866,9 +856,7 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
                       role={interactive ? 'button' : undefined}
                       tabIndex={interactive ? 0 : undefined}
                       aria-label={
-                        interactive
-                          ? `${location.name}, ${KIND_LABELS[location.kind]}`
-                          : undefined
+                        interactive ? `${location.name}, ${KIND_LABELS[location.kind]}` : undefined
                       }
                       aria-pressed={interactive ? isSelected : undefined}
                       aria-hidden={interactive ? undefined : true}
@@ -877,9 +865,7 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
                         interactive ? (event) => handleLocationClick(event, location) : undefined
                       }
                       onKeyDown={
-                        interactive
-                          ? (event) => handleLocationKeyDown(event, location)
-                          : undefined
+                        interactive ? (event) => handleLocationKeyDown(event, location) : undefined
                       }
                       onPointerEnter={
                         interactive ? () => handleLocationPointerEnter(location) : undefined
@@ -953,9 +939,7 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
                       role={interactive ? 'button' : undefined}
                       tabIndex={interactive ? 0 : undefined}
                       aria-label={
-                        interactive
-                          ? `${location.name}, ${KIND_LABELS[location.kind]}`
-                          : undefined
+                        interactive ? `${location.name}, ${KIND_LABELS[location.kind]}` : undefined
                       }
                       aria-pressed={interactive ? isSelected : undefined}
                       aria-hidden={interactive ? undefined : true}
@@ -964,9 +948,7 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
                         interactive ? (event) => handleLocationClick(event, location) : undefined
                       }
                       onKeyDown={
-                        interactive
-                          ? (event) => handleLocationKeyDown(event, location)
-                          : undefined
+                        interactive ? (event) => handleLocationKeyDown(event, location) : undefined
                       }
                       onPointerEnter={
                         interactive ? () => handleLocationPointerEnter(location) : undefined
@@ -981,7 +963,13 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
                       <path
                         d={state.path}
                         transform={interactive ? 'translate(1 4.8)' : undefined}
-                        fill={interactive ? (state.kind === 'state' ? SUPPORTED_SIDE : JURISDICTION_SIDE) : OTHER_SIDE}
+                        fill={
+                          interactive
+                            ? state.kind === 'state'
+                              ? SUPPORTED_SIDE
+                              : JURISDICTION_SIDE
+                            : OTHER_SIDE
+                        }
                         aria-hidden="true"
                       />
                       <g transform={interactive ? 'translate(0 -1.8)' : undefined}>
@@ -1048,7 +1036,11 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
                           textAnchor="middle"
                           fontSize={4.1}
                           fontWeight={600}
-                          fill={state.kind === 'district' || state.kind === 'territory' ? '#162b46' : CHARCOAL}
+                          fill={
+                            state.kind === 'district' || state.kind === 'territory'
+                              ? '#162b46'
+                              : CHARCOAL
+                          }
                           stroke={BORDER}
                           strokeWidth={1.15}
                           paintOrder="stroke"
@@ -1210,13 +1202,15 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
           <figcaption className="sr-only">
             Interactive flat map of Roku Management Consulting service coverage and headquarters.
             Supported countries: {SUPPORTED_COUNTRY_NAMES}. Supported U.S. states:{' '}
-            {SUPPORTED_STATE_NAMES}. U.S. jurisdictions: {SUPPORTED_JURISDICTION_NAMES}. Headquarters:
-            {' '}
-            {OFFICE_LOCATION.name}, {OFFICE_LOCATION.formattedAddress}.
+            {SUPPORTED_STATE_NAMES}. U.S. jurisdictions: {SUPPORTED_JURISDICTION_NAMES}.
+            Headquarters: {OFFICE_LOCATION.name}, {OFFICE_LOCATION.formattedAddress}.
           </figcaption>
         </figure>
 
-        <aside className="flex min-w-0 flex-col gap-4" aria-label="Coverage details and headquarters">
+        <aside
+          className="flex min-w-0 flex-col gap-4"
+          aria-label="Coverage details and headquarters"
+        >
           <section
             className="rounded-2xl border border-border bg-card p-5 shadow-sm"
             aria-labelledby={detailsTitleId}
@@ -1284,9 +1278,7 @@ export function GlobalSupportMapClient({ data }: GlobalSupportMapClientProps) {
             tabIndex={-1}
             className={cn(
               'rounded-2xl border bg-card p-5 shadow-sm outline-none transition-[border-color,box-shadow] motion-reduce:transition-none',
-              officeActive
-                ? 'border-primary/50 ring-2 ring-primary/20'
-                : 'border-border'
+              officeActive ? 'border-primary/50 ring-2 ring-primary/20' : 'border-border'
             )}
             aria-labelledby={officeTitleId}
           >

@@ -125,10 +125,7 @@ function getStateFips(state: StateFeature): string {
   return String(state.id ?? '').padStart(2, '0')
 }
 
-function getProjectedPoint(
-  point: [number, number],
-  context: string
-): MapLabelPoint {
+function getProjectedPoint(point: [number, number], context: string): MapLabelPoint {
   if (!Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
     throw new Error(`Unable to project ${context}.`)
   }
@@ -271,10 +268,20 @@ function buildWorldMapData(): WorldMapData {
     throw new Error('Unable to project the verified Roku office coordinates.')
   }
 
+  // The home view frames the supported regions (the contiguous United States
+  // and Puerto Rico plus every supported country, including Japan) instead of
+  // the unrelated whole-world frame. Reset returns to this regional default.
+  const usView = getMapViewForBounds(usViewBounds, 18)
+  const homeViewBounds = getUnionBounds([
+    ...countries.map((country) => country.bounds),
+    usViewBounds,
+    { x0: usView.x, y0: usView.y, x1: usView.x + usView.width, y1: usView.y + usView.height },
+  ])
+
   return {
     viewBox: { ...MAP_VIEWBOX },
-    homeView: { ...MAP_VIEWBOX },
-    usView: getMapViewForBounds(usViewBounds, 18),
+    homeView: getMapViewForBounds(homeViewBounds, 24),
+    usView,
     countries,
     states,
     countryBordersPath: path(mesh(countriesTopology, countriesObject)) ?? '',

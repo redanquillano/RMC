@@ -8,9 +8,10 @@ export { getFieldErrors } from '@/features/contact/schema'
  * contact inquiries (`contactFormSchema`); it shares no fields with it.
  *
  * Scalar fields are validated here. The `position` value must additionally name
- * an approved listed position; that is re-checked server-side against
- * `getPositions()` (see `careersService`) and can never be satisfied by a
- * query parameter, hidden field, or free text. The resume file is validated
+ * a position derived from the displayed job-description cards; that is
+ * re-checked server-side via `findApplicationPositionByTitle()` (see
+ * `careersService`) and can never be satisfied by a query parameter, hidden
+ * field, or free text. The resume file is validated
  * separately on the server (extension + MIME + magic bytes + size + exactly one
  * file); it is never accepted as a filename string or URL.
  */

@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     title: 'Services | Roku Management Consulting',
     description: servicesDescription,
     url: '/services',
+    images: ['/opengraph-image'],
   },
 }
 

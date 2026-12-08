@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     title,
     description,
     url: `${SITE_URL}/partnerships`,
+    images: ['/opengraph-image'],
   },
 }
 

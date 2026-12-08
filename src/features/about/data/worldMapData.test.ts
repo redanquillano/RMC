@@ -6,7 +6,23 @@ test('builds accurate flat country and U.S. state paths once', () => {
 
   expect(getWorldMapData()).toBe(data)
   expect(data.viewBox).toEqual({ ...MAP_VIEWBOX })
-  expect(data.homeView).toEqual({ ...MAP_VIEWBOX })
+  // The home view is a regional frame over the supported areas, not the
+  // whole-world frame; every supported feature stays inside it.
+  expect(data.homeView.width).toBeLessThan(MAP_VIEWBOX.width)
+  expect(data.homeView.x).toBeGreaterThanOrEqual(data.viewBox.x)
+  expect(data.homeView.y).toBeGreaterThanOrEqual(data.viewBox.y)
+  expect(data.homeView.x + data.homeView.width).toBeLessThanOrEqual(
+    data.viewBox.x + data.viewBox.width
+  )
+  expect(data.homeView.y + data.homeView.height).toBeLessThanOrEqual(
+    data.viewBox.y + data.viewBox.height
+  )
+  for (const feature of [...data.countries, ...data.states]) {
+    expect(feature.bounds.x0).toBeGreaterThanOrEqual(data.homeView.x - 1)
+    expect(feature.bounds.y0).toBeGreaterThanOrEqual(data.homeView.y - 1)
+    expect(feature.bounds.x1).toBeLessThanOrEqual(data.homeView.x + data.homeView.width + 1)
+    expect(feature.bounds.y1).toBeLessThanOrEqual(data.homeView.y + data.homeView.height + 1)
+  }
   expect(data.countries).toHaveLength(8)
   expect(data.states).toHaveLength(11)
   expect(data.landPath.startsWith('M')).toBe(true)

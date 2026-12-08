@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     title: `Privacy Statement | ${SITE.name}`,
     description,
     url: `${SITE.url}/privacy`,
+    images: ['/opengraph-image'],
   },
 }
 

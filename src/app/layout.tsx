@@ -46,11 +46,13 @@ export const metadata: Metadata = {
     description: SITE.description,
     url: SITE.url,
     locale: 'en_US',
+    images: ['/opengraph-image'],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${SITE.name} | ${SITE.tagline}`,
     description: SITE.description,
+    images: ['/opengraph-image'],
   },
   robots: {
     index: true,

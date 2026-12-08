@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     description:
       'Request a free consultation, discuss a partnership, or request a proposal from Roku Management Consulting.',
     url: `${SITE.url}/contact`,
+    images: ['/opengraph-image'],
   },
 }
 

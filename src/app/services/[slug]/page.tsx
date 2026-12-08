@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
       title: `${service.title} | Roku Management Consulting`,
       description: service.description,
       url: `/services/${service.slug}`,
+      images: ['/opengraph-image'],
     },
   }
 }

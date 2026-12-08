@@ -280,9 +280,7 @@ export function getSupportedCountry(code: string): SupportedCountry | undefined 
   return COUNTRY_BY_CODE.get(code)
 }
 
-export function getSupportedCountryByNumericIso(
-  numericIso: string
-): SupportedCountry | undefined {
+export function getSupportedCountryByNumericIso(numericIso: string): SupportedCountry | undefined {
   return COUNTRY_BY_NUMERIC_ISO.get(numericIso)
 }
 

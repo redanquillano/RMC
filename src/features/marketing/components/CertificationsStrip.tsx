@@ -23,10 +23,7 @@ export function CertificationsStrip({
   identifiers,
 }: CertificationsStripProps = {}) {
   return (
-    <section
-      aria-label={sectionLabel}
-      className="section-pad border-t border-border bg-background"
-    >
+    <section aria-label={sectionLabel} className="section-pad border-t border-border bg-background">
       <div className="container-page relative overflow-hidden">
         <div
           aria-hidden="true"

@@ -28,6 +28,7 @@ export const metadata: Metadata = {
     description:
       'Explore career opportunities at ROKU Management Consulting and apply for open positions.',
     url: '/careers',
+    images: ['/opengraph-image'],
   },
 }
 

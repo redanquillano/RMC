@@ -57,7 +57,7 @@ export const ABOUT = {
       },
       {
         name: 'Service',
-        body: "As a veteran-owned business, we bring a genuine service mindset and a real sense of precision and discipline to everything we do.",
+        body: 'As a veteran-owned business, we bring a genuine service mindset and a real sense of precision and discipline to everything we do.',
       },
     ],
     image: {

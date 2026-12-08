@@ -1,6 +1,12 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { getWorldMapData } from '../data/worldMapData'
 import { GlobalSupportMap } from './GlobalSupportMap'
+
+function homeViewBox() {
+  const { homeView } = getWorldMapData()
+  return `${homeView.x} ${homeView.y} ${homeView.width} ${homeView.height}`
+}
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -32,7 +38,7 @@ test('renders one flat SVG map with no globe, canvas, or iframe', () => {
 
   const svg = container.querySelector('svg')
   expect(svg).not.toBeNull()
-  expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
+  expect(svg).toHaveAttribute('viewBox', homeViewBox())
   expect(svg).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
   expect(svg?.querySelector('title')?.textContent).toBe('Service coverage and headquarters map')
   expect(svg?.querySelector('desc')?.textContent).toContain('raised geographic shapes')
@@ -55,25 +61,15 @@ test('represents all 19 locations and separates countries, states, and U.S. juri
   const supported = container.querySelectorAll('[data-supported="true"]')
   expect(supported).toHaveLength(19)
 
-  const supportedCountryCodes = [...container.querySelectorAll('[data-location-kind="country"][data-supported="true"]')].map(
-    (element) => element.getAttribute('data-location-code')
-  )
+  const supportedCountryCodes = [
+    ...container.querySelectorAll('[data-location-kind="country"][data-supported="true"]'),
+  ].map((element) => element.getAttribute('data-location-code'))
   expect(supportedCountryCodes.sort()).toEqual(['BE', 'BG', 'DE', 'ES', 'GB', 'IT', 'JP', 'NL'])
 
-  const supportedStateFips = [...container.querySelectorAll('[data-location-kind="state"][data-supported="true"]')].map(
-    (element) => element.getAttribute('data-state-fips')
-  )
-  expect(supportedStateFips.sort()).toEqual([
-    '13',
-    '17',
-    '18',
-    '21',
-    '26',
-    '36',
-    '37',
-    '39',
-    '51',
-  ])
+  const supportedStateFips = [
+    ...container.querySelectorAll('[data-location-kind="state"][data-supported="true"]'),
+  ].map((element) => element.getAttribute('data-state-fips'))
+  expect(supportedStateFips.sort()).toEqual(['13', '17', '18', '21', '26', '36', '37', '39', '51'])
 
   expect(container.querySelector('[data-country-code="US"]')).toBeNull()
   expect(container.querySelector('[data-country-name="France"][data-supported="true"]')).toBeNull()
@@ -107,8 +103,12 @@ test('represents all 19 locations and separates countries, states, and U.S. juri
     expect(within(directory as HTMLElement).getByRole('button', { name })).toBeInTheDocument()
   }
 
-  expect(within(directory as HTMLElement).getByRole('heading', { name: 'Countries' })).toBeInTheDocument()
-  expect(within(directory as HTMLElement).getByRole('heading', { name: 'U.S. states' })).toBeInTheDocument()
+  expect(
+    within(directory as HTMLElement).getByRole('heading', { name: 'Countries' })
+  ).toBeInTheDocument()
+  expect(
+    within(directory as HTMLElement).getByRole('heading', { name: 'U.S. states' })
+  ).toBeInTheDocument()
   expect(
     within(directory as HTMLElement).getByRole('heading', { name: 'U.S. jurisdictions' })
   ).toBeInTheDocument()
@@ -171,11 +171,11 @@ test('directory selection zooms to a location, reveals state labels, and resets'
   const { container } = render(<GlobalSupportMap />)
 
   const svg = container.querySelector('svg')
-  expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
+  expect(svg).toHaveAttribute('viewBox', homeViewBox())
   expect(container.querySelectorAll('svg text')).toHaveLength(0)
 
   fireEvent.click(screen.getByRole('button', { name: 'View U.S. coverage' }))
-  expect(svg?.getAttribute('viewBox')).not.toBe('0 0 1000 620')
+  expect(svg?.getAttribute('viewBox')).not.toBe(homeViewBox())
   expect(screen.getByRole('button', { name: 'View world coverage' })).toBeInTheDocument()
 
   const labels = [...(container.querySelectorAll('svg text') ?? [])].map(
@@ -190,7 +190,7 @@ test('directory selection zooms to a location, reveals state labels, and resets'
 
   const reset = screen.getByRole('button', { name: 'Reset map view' })
   fireEvent.click(reset)
-  expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
+  expect(svg).toHaveAttribute('viewBox', homeViewBox())
   expect(reset).toBeDisabled()
   expect(screen.getByRole('status')).toHaveTextContent('Tap or choose a location')
 })
@@ -278,12 +278,12 @@ test('zoom, reset, keyboard, and reduced-motion safeguards stay in place', () =>
 
   fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
   expect(reset).toBeEnabled()
-  expect(svg?.getAttribute('viewBox')).not.toBe('0 0 1000 620')
+  expect(svg?.getAttribute('viewBox')).not.toBe(homeViewBox())
 
   fireEvent.keyDown(svg as SVGSVGElement, { key: '+' })
-  expect(svg?.getAttribute('viewBox')).not.toBe('0 0 1000 620')
+  expect(svg?.getAttribute('viewBox')).not.toBe(homeViewBox())
   fireEvent.keyDown(svg as SVGSVGElement, { key: '0' })
-  expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
+  expect(svg).toHaveAttribute('viewBox', homeViewBox())
 
   expect(container.querySelector('.motion-reduce\\:animate-none')).toBeInTheDocument()
   expect(container.querySelector('.motion-reduce\\:transition-none')).toBeInTheDocument()

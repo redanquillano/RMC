@@ -21,16 +21,18 @@ test('renders the approved About Us content and hierarchy', () => {
   expect(
     screen.getAllByText(/certified 8\(a\) Service-Disabled Veteran-Owned Small Business/).length
   ).toBeGreaterThan(0)
-  expect(
-    screen.getAllByText(/strategic advice and practical solutions/).length
-  ).toBeGreaterThan(0)
+  expect(screen.getAllByText(/strategic advice and practical solutions/).length).toBeGreaterThan(0)
 
   expect(
     screen.getByRole('heading', { level: 2, name: 'Where We Provide Our Services' })
   ).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 2, name: 'A Legacy of Excellence' })).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'A Legacy of Excellence' })
+  ).toBeInTheDocument()
   expect(screen.getByText(/Founded in 2019/)).toBeInTheDocument()
-  expect(screen.getByText(/decades of combined service and leadership experience/)).toBeInTheDocument()
+  expect(
+    screen.getByText(/decades of combined service and leadership experience/)
+  ).toBeInTheDocument()
 
   expect(
     screen.getByRole('heading', { level: 2, name: 'Our mission and vision' })
@@ -38,12 +40,16 @@ test('renders the approved About Us content and hierarchy', () => {
   expect(screen.getByRole('heading', { level: 3, name: 'Our mission' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 3, name: 'Our vision' })).toBeInTheDocument()
   expect(
-    screen.getByText(/providing strategic advice and practical solutions that get people working together/)
+    screen.getByText(
+      /providing strategic advice and practical solutions that get people working together/
+    )
   ).toBeInTheDocument()
   expect(
     screen.getByText(/responsibility to our system of government, the public, and the media/)
   ).toBeInTheDocument()
-  expect(screen.getByText(/genuine partnership, with the right people, processes, and technology/)).toBeInTheDocument()
+  expect(
+    screen.getByText(/genuine partnership, with the right people, processes, and technology/)
+  ).toBeInTheDocument()
 
   expect(screen.getByRole('heading', { level: 2, name: 'Our values' })).toBeInTheDocument()
   for (const value of ['Integrity', 'Collaboration and trust', 'Excellence', 'Service']) {
@@ -56,8 +62,12 @@ test('renders the approved About Us content and hierarchy', () => {
   expect(
     screen.getByRole('heading', { level: 2, name: 'Technology Meets Strategy' })
   ).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 2, name: 'Certifications and identifiers' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 2, name: 'Your mission is our mission.' })).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Certifications and identifiers' })
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Your mission is our mission.' })
+  ).toBeInTheDocument()
 
   expect(screen.queryByText(/over a decade of specialized experience/)).not.toBeInTheDocument()
   expect(screen.queryByText(/Virigina/i)).not.toBeInTheDocument()
@@ -139,8 +149,12 @@ test('reuses certifications and provides approved identifiers', () => {
   expect(
     within(certifications).getByRole('heading', { name: 'Certifications and identifiers' })
   ).toBeInTheDocument()
-  expect(within(certifications).getByRole('img', { name: CERTIFICATIONS.logos[0].alt })).toBeInTheDocument()
-  expect(within(certifications).getByRole('img', { name: CERTIFICATIONS.logos[1].alt })).toBeInTheDocument()
+  expect(
+    within(certifications).getByRole('img', { name: CERTIFICATIONS.logos[0].alt })
+  ).toBeInTheDocument()
+  expect(
+    within(certifications).getByRole('img', { name: CERTIFICATIONS.logos[1].alt })
+  ).toBeInTheDocument()
   expect(
     within(certifications).getByText(/8\(a\) and Service-Disabled Veteran-Owned Small Business/)
   ).toBeInTheDocument()
@@ -165,9 +179,10 @@ test('links to relevant internal pages and sends every Contact call to action to
     'href',
     '/solutions'
   )
-  expect(
-    screen.getByRole('link', { name: 'see the organizations we work with' })
-  ).toHaveAttribute('href', '/partnerships')
+  expect(screen.getByRole('link', { name: 'see the organizations we work with' })).toHaveAttribute(
+    'href',
+    '/partnerships'
+  )
   expect(
     screen.getByRole('link', { name: 'Explore our information technology services' })
   ).toHaveAttribute('href', '/services/information-technology')

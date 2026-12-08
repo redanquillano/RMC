@@ -62,9 +62,7 @@ test('models countries with ISO alpha-2 and numeric identifiers', () => {
     'JP',
   ])
   expect(
-    Object.fromEntries(
-      SUPPORTED_COUNTRIES.map((country) => [country.code, country.geographicId])
-    )
+    Object.fromEntries(SUPPORTED_COUNTRIES.map((country) => [country.code, country.geographicId]))
   ).toEqual({
     NL: '528',
     GB: '826',

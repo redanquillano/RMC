@@ -6,14 +6,25 @@ import { Button } from '@/components/ui/button'
 import { CertificationsStrip } from '@/features/marketing/components/CertificationsStrip'
 import { CtaSection } from '@/features/marketing/components/CtaSection'
 import { GlobalSupportMap } from '@/features/about/components/GlobalSupportMap'
+import { SITE } from '@/lib/site'
 import { ABOUT } from './content'
 import { AboutSection } from './AboutSection'
 
+const description =
+  'Roku Management Consulting, LLC is a certified 8(a) Service-Disabled Veteran-Owned Small Business founded in 2019 and headquartered in Henrico, Virginia.'
+
 export const metadata: Metadata = {
   title: 'About Roku Management Consulting',
-  description:
-    'Roku Management Consulting, LLC is a certified 8(a) Service-Disabled Veteran-Owned Small Business founded in 2019 and headquartered in Henrico, Virginia.',
+  description,
   alternates: { canonical: '/about' },
+  openGraph: {
+    type: 'website',
+    siteName: SITE.name,
+    title: 'About Roku Management Consulting | Roku Management Consulting',
+    description,
+    url: '/about',
+    images: ['/opengraph-image'],
+  },
 }
 
 const textLinkClass =
