@@ -6,20 +6,33 @@ import { PartnershipsDirectory } from './PartnershipsDirectory'
 afterEach(cleanup)
 
 describe('PartnershipsDirectory', () => {
-  test('renders exactly eight organization cards in a responsive 1 / 2 / 4 column grid', () => {
+  test('renders all eight organizations sequentially in a vertical list with separators', () => {
     render(<PartnershipsDirectory />)
 
-    const links = screen.getAllByRole('link')
-    expect(links).toHaveLength(8)
-    expect(PARTNERSHIP_ORGANIZATIONS).toHaveLength(8)
-
     const list = screen.getByRole('list')
-    expect(list.className).toContain('grid-cols-1')
-    expect(list.className).toContain('sm:grid-cols-2')
-    expect(list.className).toContain('lg:grid-cols-4')
+    const entries = screen.getAllByRole('listitem')
+    const headings = screen.getAllByRole('heading', { level: 2 })
+
+    expect(entries).toHaveLength(8)
+    expect(PARTNERSHIP_ORGANIZATIONS).toHaveLength(8)
+    expect(screen.getAllByRole('img')).toHaveLength(8)
+    expect(screen.getAllByRole('link')).toHaveLength(8)
+    expect(headings.map((heading) => heading.textContent)).toEqual(
+      PARTNERSHIP_ORGANIZATIONS.map((organization) => organization.name)
+    )
+
+    for (const organization of PARTNERSHIP_ORGANIZATIONS) {
+      expect(screen.getByText(organization.description)).toBeInTheDocument()
+    }
+
+    expect(list.classList.contains('divide-y')).toBe(true)
+    expect(list.classList.contains('grid')).toBe(false)
+    expect(list.classList.contains('sm:grid-cols-2')).toBe(false)
+    expect(list.classList.contains('lg:grid-cols-4')).toBe(false)
+    expect(list.className).not.toContain('grid-cols-4')
   })
 
-  test('marks cards for scroll reveal without blocking reduced-motion users', () => {
+  test('marks every entry for scroll reveal without blocking reduced-motion users', () => {
     const { container } = render(<PartnershipsDirectory />)
     expect(container.querySelectorAll('[data-reveal]')).toHaveLength(8)
   })

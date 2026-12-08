@@ -6,6 +6,8 @@ import { PartnershipCard } from './PartnershipCard'
 const organization: PartnershipOrganization = {
   id: 'example',
   name: 'Example Agency',
+  description:
+    'Provides public services to eligible communities, supporting mission readiness and organizational operations.',
   url: 'https://www.example.gov/',
   logoSrc: '/images/partnerships/example.png',
   logoAlt: 'Example Agency logo',
@@ -13,37 +15,52 @@ const organization: PartnershipOrganization = {
   relationshipStatus: 'client-confirmation-required',
 }
 
+const externalLinkName = `Visit Official Website for ${organization.name} — opens in a new tab`
+
 afterEach(cleanup)
 
 describe('PartnershipCard', () => {
-  test('renders official name, logo, subtle external-link indicator, and accessible label', () => {
+  test('renders logo, organization name, approved description, and separate official website link', () => {
     render(<PartnershipCard organization={organization} />)
 
-    const link = screen.getByRole('link', {
-      name: 'Example Agency — opens external website in a new tab',
-    })
-    expect(link).toHaveAttribute('href', 'https://www.example.gov/')
-    expect(screen.getByRole('img', { name: 'Example Agency logo' })).toBeInTheDocument()
-    expect(screen.getByText('Example Agency')).toBeInTheDocument()
-    expect(screen.getByText('Visit website')).toBeInTheDocument()
+    const name = screen.getByRole('heading', { level: 2, name: organization.name })
+    const description = screen.getByText(organization.description)
+    const link = screen.getByRole('link', { name: externalLinkName })
+    const image = screen.getByRole('img', { name: organization.logoAlt })
+
+    expect(image).toBeInTheDocument()
+    expect(screen.getByText('Visit Official Website')).toBeInTheDocument()
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(link.querySelector('a, button')).toBeNull()
+    expect(name.querySelector('a, button')).toBeNull()
+
+    expect(name.nextElementSibling).toBe(description)
+    expect(description.nextElementSibling).toBe(link)
   })
 
-  test('opens exact external URL in a new tab with safe rel and visible focus styling', () => {
+  test('opens exact external URL in a new tab with safe rel and visible keyboard focus styling', () => {
     render(<PartnershipCard organization={organization} />)
 
-    const link = screen.getByRole('link', {
-      name: 'Example Agency — opens external website in a new tab',
-    })
+    const link = screen.getByRole('link', { name: externalLinkName })
+    expect(link).toHaveAttribute('href', organization.url)
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     expect(link.className).toContain('focus-visible:ring-3')
-    expect(link.className).toContain('card-interactive')
+    expect(link.className).not.toContain('card-interactive')
   })
 
-  test('uses object-contain and preserves proportions without recoloring official marks', () => {
+  test('uses a shared 8rem by 6rem white logo frame and object-contain without distortion', () => {
     render(<PartnershipCard organization={organization} />)
 
-    const image = screen.getByRole('img', { name: 'Example Agency logo' })
+    const image = screen.getByRole('img', { name: organization.logoAlt })
+    const frame = image.parentElement
+
     expect(image.className).toContain('object-contain')
+    expect(image.className).not.toContain('object-cover')
+    expect(image).toHaveAttribute('sizes', '8rem')
+    expect(frame?.className).toContain('h-24')
+    expect(frame?.className).toContain('w-32')
+    expect(frame?.className).toContain('shrink-0')
+    expect(frame?.className).toContain('bg-white')
   })
 })
