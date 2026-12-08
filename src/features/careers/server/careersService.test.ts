@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   getOutlookNotifyRecipients: vi.fn(() => ['outlook-inbox@example.com']),
   verifyTurnstile: vi.fn(async () => true),
   validateUploadedFiles: vi.fn(),
-  getPositions: vi.fn(),
   findPositionByTitle: vi.fn(),
 }))
 
@@ -19,7 +18,6 @@ vi.mock('@/features/contact/server/files', () => ({
   validateUploadedFiles: mocks.validateUploadedFiles,
 }))
 vi.mock('@/features/careers/data/positions', () => ({
-  getPositions: mocks.getPositions,
   findPositionByTitle: mocks.findPositionByTitle,
 }))
 
@@ -64,7 +62,6 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.getOutlookNotifyRecipients.mockReturnValue(['outlook-inbox@example.com'])
   mocks.verifyTurnstile.mockResolvedValue(true)
-  mocks.getPositions.mockReturnValue([LISTED_POSITION])
   mocks.findPositionByTitle.mockReturnValue(LISTED_POSITION)
   mocks.validateUploadedFiles.mockResolvedValue({ ok: true, files: [validResume] })
   mocks.sendMail.mockResolvedValue({ id: 'mail-1' })
@@ -178,15 +175,6 @@ describe('processCareersApplication', () => {
 
     expect(result.status).toBe('invalid')
     if (result.status === 'invalid') expect(result.fields.position).toBeTruthy()
-    expect(mocks.sendMail).not.toHaveBeenCalled()
-  })
-
-  test('blocks submission when no listed positions exist', async () => {
-    mocks.getPositions.mockReturnValue([])
-
-    const result = await processCareersApplication({ formData: makeForm() })
-
-    expect(result).toEqual({ status: 'no-positions' })
     expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 

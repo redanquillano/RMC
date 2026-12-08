@@ -38,10 +38,9 @@ export function CareersCatalog({ positions }: { positions: JobPosition[] }) {
   if (positions.length === 0) {
     return (
       <div className="rounded-2xl border border-border/70 bg-card/70 p-6 sm:p-8">
-        <h3 className="text-xl font-semibold tracking-tight">No current openings</h3>
+        <h3 className="text-xl font-semibold tracking-tight">No positions listed</h3>
         <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-          We are not currently advertising any open positions. Applications can&apos;t be submitted
-          right now; please check back later.
+          There are no positions listed right now. Please check back later.
         </p>
       </div>
     )

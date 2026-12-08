@@ -15,7 +15,7 @@ export function CareersCta() {
             </h2>
             <div aria-hidden="true" className="gold-rule mt-5" />
             <p className="mt-5 text-base leading-7 text-muted-foreground">
-              Apply for a currently open position and let our team consider your qualifications.
+              Apply for a listed position and let our team consider your qualifications.
             </p>
           </div>
           <Button asChild className="mt-6 h-11 shrink-0 rounded-full px-6 lg:mt-0">

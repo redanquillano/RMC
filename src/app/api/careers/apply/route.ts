@@ -56,14 +56,6 @@ export async function POST(request: Request) {
         )
       case 'files-invalid':
         return json({ ok: false, error: result.message, code: 'files-invalid' }, 400)
-      case 'no-positions':
-        return json(
-          {
-            ok: false,
-            error: 'There are currently no open positions. Applications are not being accepted.',
-          },
-          400
-        )
       case 'error':
       default:
         return json(

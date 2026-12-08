@@ -19,7 +19,7 @@ describe('JobDescriptionLibrary', () => {
     render(<JobDescriptionLibrary items={items} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Job Descriptions' })).toBeInTheDocument()
     expect(
-      screen.getByText(/not a confirmation that a position is currently open/i)
+      screen.getByText(/not a confirmation that a position is listed above/i)
     ).toBeInTheDocument()
   })
 

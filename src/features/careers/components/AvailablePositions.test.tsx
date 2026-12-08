@@ -25,7 +25,7 @@ describe('AvailablePositions', () => {
       screen.getByRole('heading', { level: 2, name: 'Available Positions' })
     ).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Job Descriptions' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'No current openings' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'No positions listed' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1)
   })
 

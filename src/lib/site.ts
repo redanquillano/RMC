@@ -14,6 +14,8 @@ export const SITE = {
   url: SITE_URL,
   phone: '+1 (804) 326-4040',
   phoneHref: 'tel:+18043264040',
+  email: 'RMC-Sales@rokumanagement.com',
+  emailHref: 'mailto:RMC-Sales@rokumanagement.com',
   copyrightYear: '2026',
   privacyUrl: '/privacy',
   socialLinks: [

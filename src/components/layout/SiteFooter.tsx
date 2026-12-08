@@ -85,6 +85,14 @@ export function SiteFooter() {
               </a>
             </li>
             <li>
+              <a
+                href={SITE.emailHref}
+                className="rounded-sm font-medium text-foreground transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                {SITE.email}
+              </a>
+            </li>
+            <li>
               <Link
                 href="/contact"
                 prefetch={false}

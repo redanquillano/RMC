@@ -10,7 +10,7 @@ test('renders production Careers content with no invented openings', async ({ pa
     })
   ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Available Positions' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'No current openings' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'No positions listed' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Job Descriptions' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'How to Apply' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ready to Take the Next Step?' })).toBeVisible()
@@ -30,15 +30,16 @@ test('renders production Careers content with no invented openings', async ({ pa
   await expect(page.getByRole('heading', { name: 'Apply for a Position' })).toBeVisible()
 })
 
-test('empty active-positions list shows message and blocks submission; form is mobile usable', async ({
-  page,
-}) => {
+test('empty position list has no availability gate; form is mobile usable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/careers')
 
-  // POSITIONS is currently empty in production; no invented vacancies.
-  await expect(page.getByText(/no available positions/i).first()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Submit Application' })).toBeDisabled()
+  // POSITIONS is currently empty in production; the dropdown/submit are not
+  // disabled by availability logic, and no availability message is shown.
+  await expect(page.getByRole('combobox', { name: /Position Applying For/ })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Submit Application' })).toBeEnabled()
+  await expect(page.getByText(/no available positions/i)).toHaveCount(0)
+  await expect(page.getByText(/currently no open positions/i)).toHaveCount(0)
 
   // the application form itself must not cause horizontal overflow on mobile
   const formOverflow = await page.evaluate(() => {
@@ -57,7 +58,7 @@ test('lists available positions with job-description PDFs in a single section', 
   // available positions + job descriptions are one section, no separation
   await expect(page.getByRole('heading', { name: 'Available Positions' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Job Descriptions' })).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: 'No current openings' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'No positions listed' })).toHaveCount(0)
 
   const pdfLinks = page.locator('a[href^="/RokuManagement_JobDescriptions/"][href$=".pdf"]')
   await expect(pdfLinks.first()).toBeVisible()

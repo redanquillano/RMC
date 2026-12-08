@@ -91,7 +91,6 @@ function safeServerMessage(value: unknown): string | null {
 }
 
 export function JobApplicationForm({ positions, initialPosition = '' }: JobApplicationFormProps) {
-  const noPositions = positions.length === 0
   const safeInitialPosition =
     initialPosition && positions.some((position) => position.title === initialPosition)
       ? initialPosition
@@ -162,12 +161,6 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
     // Guard against double-clicks that land before isSubmitting updates.
     const formElement = event?.target instanceof HTMLFormElement ? event.target : undefined
     if (formElement?.dataset.submitting === 'true') return
-
-    if (noPositions) {
-      const message = 'There are currently no open positions. Applications are not being accepted.'
-      setStatus({ tone: 'error', message })
-      return
-    }
 
     // Client-side checks (server re-validates everything).
     if (!values.position) {
@@ -386,37 +379,20 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
                   *
                 </span>
               </FormLabel>
-              {noPositions ? (
-                <>
-                  <Select value="" disabled>
-                    <FormControl>
-                      <SelectTrigger className="h-10 w-full" aria-required="true" disabled>
-                        <SelectValue placeholder="No positions currently available" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent />
-                  </Select>
-                  <p className="text-sm leading-6 text-muted-foreground" role="status">
-                    There are currently no available positions. Applications can&apos;t be submitted
-                    right now. Please check back later.
-                  </p>
-                </>
-              ) : (
-                <Select value={field.value} onValueChange={field.onChange} required>
-                  <FormControl>
-                    <SelectTrigger className="h-10 w-full" aria-required="true">
-                      <SelectValue placeholder="Choose a position" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {positions.map((position) => (
-                      <SelectItem key={position.id} value={position.title}>
-                        {position.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+              <Select value={field.value} onValueChange={field.onChange} required>
+                <FormControl>
+                  <SelectTrigger className="h-10 w-full" aria-required="true">
+                    <SelectValue placeholder="Choose a position" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {positions.map((position) => (
+                    <SelectItem key={position.id} value={position.title}>
+                      {position.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}
@@ -518,11 +494,7 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
             </Link>
             .
           </p>
-          <Button
-            type="submit"
-            disabled={isSubmitting || noPositions}
-            className="h-11 w-full px-5 sm:w-auto"
-          >
+          <Button type="submit" disabled={isSubmitting} className="h-11 w-full px-5 sm:w-auto">
             {isSubmitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />

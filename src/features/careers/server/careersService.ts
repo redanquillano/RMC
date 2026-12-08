@@ -1,7 +1,7 @@
 import 'server-only'
 import { getOutlookNotifyRecipients } from '@/lib/env'
 import { sendMail, type MailAttachment } from '@/lib/email'
-import { findPositionByTitle, getPositions } from '@/features/careers/data/positions'
+import { findPositionByTitle } from '@/features/careers/data/positions'
 import { MAX_TOTAL_FILE_SIZE } from '@/features/contact/constants'
 // Reuse the shared, already-audited upload validation (extension + magic bytes
 // + size caps + filename sanitization + in-memory Buffer; no persistence).
@@ -32,7 +32,6 @@ export type CareersApplicationResult =
   | { status: 'invalid'; fields: Record<string, string> }
   | { status: 'turnstile-failed' }
   | { status: 'files-invalid'; message: string }
-  | { status: 'no-positions' }
   | { status: 'error' }
 
 type ProcessInput = {
@@ -77,13 +76,9 @@ export async function processCareersApplication({
     return { status: 'turnstile-failed' }
   }
 
-  // Server-side approved-position check. Client choice + query params are not
+  // Server-side listed-position check. Client choice + query params are not
   // trusted; only a listed POSITIONS entry passes. Every listed position is
-  // selectable; there is no open/closed gate.
-  const positions = getPositions()
-  if (positions.length === 0) {
-    return { status: 'no-positions' }
-  }
+  // accepted; there is no availability gate.
   const matched = findPositionByTitle(parsed.data.position)
   if (!matched) {
     return { status: 'invalid', fields: { position: 'Choose a position.' } }

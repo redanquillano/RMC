@@ -106,15 +106,6 @@ describe('POST /api/careers/apply', () => {
     })
   })
 
-  test('returns a safe message when no positions are listed', async () => {
-    mocks.processCareersApplication.mockResolvedValue({ status: 'no-positions' })
-
-    const response = await POST(multipartRequest())
-
-    expect(response.status).toBe(400)
-    expect((await response.json()).ok).toBe(false)
-  })
-
   test('returns a generic safe 500 and does not leak provider details', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     mocks.processCareersApplication.mockRejectedValue(new Error('Resend secret-password'))

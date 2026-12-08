@@ -18,8 +18,8 @@ describe('CareersCatalog', () => {
   test('shows a polished empty state and no useless filters when no positions exist', () => {
     render(<CareersCatalog positions={[]} />)
 
-    expect(screen.getByRole('heading', { name: 'No current openings' })).toBeInTheDocument()
-    expect(screen.getByText(/not currently advertising any open positions/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'No positions listed' })).toBeInTheDocument()
+    expect(screen.getByText(/no positions listed right now/i)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /submit resume/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/Department/)).not.toBeInTheDocument()

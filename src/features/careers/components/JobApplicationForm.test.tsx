@@ -37,11 +37,13 @@ describe('JobApplicationForm', () => {
     expect(screen.getByRole('combobox', { name: /Position Applying For/ })).toBeInTheDocument()
   })
 
-  test('no positions => message + disabled submission', () => {
+  test('empty position list => enabled required dropdown and submit with no availability message', () => {
     render(<JobApplicationForm positions={[]} />)
 
-    expect(screen.getByText(/no available positions/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Submit Application' })).toBeDisabled()
+    expect(screen.getByRole('combobox', { name: /Position Applying For/ })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Submit Application' })).not.toBeDisabled()
+    expect(screen.queryByText(/no available positions/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/currently no open positions/i)).not.toBeInTheDocument()
   })
 
   test('client blocks submission without a resume', async () => {

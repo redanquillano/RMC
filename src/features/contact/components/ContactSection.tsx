@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ExternalLink, Phone } from 'lucide-react'
+import { ExternalLink, Mail, Phone } from 'lucide-react'
 import { CONTACT_COPY } from '@/features/marketing/content'
 import { SITE } from '@/lib/site'
 import { cn } from '@/lib/utils'
@@ -50,6 +50,13 @@ export function ContactSection({ id, headingAs = 'h2', page = false, form }: Con
             >
               <Phone className="size-4 text-primary" aria-hidden="true" />
               {SITE.phone}
+            </a>
+            <a
+              href={SITE.emailHref}
+              className="flex w-fit items-center gap-2 rounded-sm text-base font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <Mail className="size-4 text-primary" aria-hidden="true" />
+              {SITE.email}
             </a>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">

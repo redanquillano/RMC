@@ -30,7 +30,7 @@ export function AvailablePositions({
           <p className="mt-5 text-base leading-7 text-muted-foreground">
             Browse available positions at ROKU Management Consulting. View a role&apos;s job
             description and apply below. The reference job-description PDFs are not a confirmation
-            that a position is currently open; applications require a listed opening.
+            that a position is listed above; applications require a listed position.
           </p>
         </div>
 

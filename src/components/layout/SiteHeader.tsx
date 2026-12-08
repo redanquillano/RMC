@@ -303,6 +303,12 @@ export function SiteHeader() {
                 >
                   {SITE.phone}
                 </a>
+                <a
+                  href={SITE.emailHref}
+                  className="text-center text-sm text-muted-foreground hover:text-foreground"
+                >
+                  {SITE.email}
+                </a>
               </SheetFooter>
             </SheetContent>
           </Sheet>

@@ -40,12 +40,14 @@ test(
     expect(screen.getByLabelText(/Full Name/)).toBeInTheDocument()
     expect(screen.getByLabelText(/Email Address/)).toBeInTheDocument()
     expect(screen.getByLabelText(/Resume Upload/)).toBeInTheDocument()
-    // no active vacancies + submission blocked
-    expect(screen.getByText(/no available positions/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Submit Application' })).toBeDisabled()
+    // empty source list: no availability gate disables the dropdown or submit button
+    expect(screen.queryByText(/no available positions/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/currently no open positions/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /Position Applying For/ })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Submit Application' })).not.toBeDisabled()
     expect(screen.getByRole('heading', { name: 'Available Positions' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Job Descriptions' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'No current openings' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'No positions listed' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'How to Apply' })).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'Ready to Take the Next Step?' })

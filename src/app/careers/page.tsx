@@ -77,8 +77,8 @@ function JobApplicationFormSection({
           </h2>
           <div aria-hidden="true" className="gold-rule mt-5" />
           <p className="mt-5 text-base leading-7 text-muted-foreground">
-            Submit your application for a currently open position. Positions are limited to approved
-            openings; we don&apos;t accept applications for roles that aren&apos;t advertised here.
+            Submit your application for a listed position. Positions are limited to those advertised
+            here; we don&apos;t accept applications for roles that aren&apos;t listed here.
           </p>
         </div>
 

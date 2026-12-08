@@ -26,8 +26,8 @@ export function JobDescriptionLibrary({ items }: { items: JobDescription[] }) {
           <div aria-hidden="true" className="gold-rule mt-5" />
           <p className="mt-5 text-base leading-7 text-muted-foreground">
             Browse our library of {items.length} job-description PDFs to see what each role entails.
-            These are reference documents, not a confirmation that a position is currently open —
-            current openings appear under Available Positions. Apply below.
+            These are reference documents, not a confirmation that a position is listed above —
+            listed positions appear under Available Positions. Apply below.
           </p>
         </div>
 
