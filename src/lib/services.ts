@@ -35,25 +35,26 @@ export const SERVICES: Service[] = [
     navLabel: 'Acquisition Support',
     title: 'Acquisition/Grants and Agreements Support',
     blurb:
-      'We understand that effective acquisition and grant management are pivotal to the success of any project in the public and private sectors.',
+      'Effective acquisition and grant management is the key to project success in both the public and private sectors. Roku Management Consulting, LLC provides end-to-end support to ensure you achieve efficiency, compliance, and best value.',
     description:
-      'Regulatory-compliant acquisition planning, source selection, contract administration, grant management, and closeout support for public and private sector programs.',
+      'End-to-end acquisition and grants support, including acquisition planning, source selection, contract administration, regulatory compliance, and closeout.',
     image: {
       src: '/images/service-acquisition-support.jpg',
-      alt: 'Colleagues reviewing charts and strategy documents during a planning meeting.',
+      alt: 'Colleagues reviewing performance charts and planning documents around a table.',
     },
     intro:
-      'At Roku Management Consulting, LLC, we understand that effective acquisition and grant management is pivotal to the success of any project in the public and private sectors. Our services are designed to provide comprehensive support from the inception to the conclusion of contracts and grants, ensuring efficiency, compliance, and optimal value for our clients.',
+      'Effective acquisition and grant management is the key to project success in both the public and private sectors. Roku Management Consulting, LLC provides end-to-end support to ensure you achieve efficiency, compliance, and best value.',
     sections: [
       {
         heading: 'Expertise in Regulatory Compliance and Audit Processes',
         intro:
-          'Our team of experienced contract and grant professionals is well-versed in the intricacies of various regulatory frameworks, including the Federal Acquisition Regulation (FAR), Defense Federal Acquisition Regulation Supplement (DFAR), Code of Federal Regulations (CFR), Uniform Guidance (CFR 200), and the Defense Contract Audit Agency (DCAA) audit process. This expertise ensures that all aspects of acquisition and grant management are handled with the highest level of professionalism and adherence to legal standards.',
+          'Our experienced contract and grant professionals are well-versed in the relevant regulations, including the Federal Acquisition Regulation (FAR), Defense Federal Acquisition Regulation Supplement (DFARS), Code of Federal Regulations (CFR), 2 CFR 200 Uniform Guidance, and Defense Contract Audit Agency (DCAA) audit requirements. You get professional, compliant support at every stage.',
         items: [],
       },
       {
         heading: 'Full Spectrum of Acquisition Support Services',
-        intro: 'Our Acquisition Support Services encompass a wide range of critical functions:',
+        intro:
+          "We support the full acquisition lifecycle, tailoring our approach to each client's unique needs and operating environment—whether you are a government agency, a private business, or a nonprofit. Our capabilities include:",
         items: [
           {
             title: 'Acquisition Planning Support',
@@ -98,26 +99,27 @@ export const SERVICES: Service[] = [
         ],
       },
     ],
+    closing: 'Get in touch to discuss your acquisition and grants support requirements.',
   },
   {
     slug: 'medical-professional-services',
     navLabel: 'Medical Professional Services',
     title: 'Medical Professional Services',
     blurb:
-      'Our team delivers medical support across a variety of clinical & administrative areas, ensuring patient care excellence, operational efficiency, & regulatory compliance.',
+      'Reliable, expert medical support is the foundation of a thriving healthcare organization. Our team delivers outstanding care across clinical and administrative areas, driving excellence in patient care, operational efficiency, and regulatory compliance.',
     description:
       'Clinical and administrative medical staffing, credentialing, compliance, billing and coding, records management, and patient-care support.',
     image: {
       src: '/images/service-medical-professional-services.jpg',
-      alt: 'Diverse team of doctors and nurses smiling in a hospital setting.',
+      alt: 'Healthcare professionals in scrubs and white coats standing together in a clinical setting.',
     },
     intro:
-      'At the heart of a thriving healthcare organization is the reliability and expertise of its Medical Professional Services. Our team is dedicated to delivering exceptional medical support across a variety of clinical and administrative areas, ensuring patient care excellence, operational efficiency, and regulatory compliance. Whether providing direct care or enhancing operational workflows, our medical professionals play a critical role in driving the success of healthcare organizations.',
+      'Reliable, expert medical support is the foundation of a thriving healthcare organization. Our team delivers outstanding care across clinical and administrative areas, driving excellence in patient care, operational efficiency, and regulatory compliance.',
     sections: [
       {
-        heading: 'Technical Capabilities and Services',
+        heading: 'How We Support Healthcare Organizations',
         intro:
-          'Our Medical Professional Services offer a comprehensive suite of technical capabilities, ensuring that healthcare facilities and practitioners can deliver the highest quality of care and meet stringent medical standards:',
+          'We provide skilled, credentialed medical personnel and operational support across clinical and administrative areas. Our capabilities include:',
         items: [
           {
             title: 'Clinical Staffing and Support',
@@ -167,27 +169,27 @@ export const SERVICES: Service[] = [
       },
     ],
     closing:
-      'By combining clinical excellence with operational expertise, our Medical Professional Services empower healthcare providers to focus on what matters most—delivering outstanding patient care.',
+      'By combining clinical excellence with operational expertise, we help healthcare providers focus on what matters most: delivering excellent patient care. Get in touch to discuss your healthcare staffing and support requirements.',
   },
   {
     slug: 'human-resources',
-    navLabel: 'Human Resources',
-    title: 'Human Resources',
+    navLabel: 'Human Resource Generalist',
+    title: 'Human Resource Generalist',
     blurb:
-      'Our HR personnel are dedicated to ensuring the smooth and efficient operation of all HR functions.',
+      'A good HR function is essential to keeping an organization running smoothly. Our HR team handles everything from recruitment to policy implementation and enforcement, creating a productive and compliant workplace.',
     description:
-      'Full-cycle HR support covering recruitment, onboarding, employee relations, compliance, benefits, performance management, and training.',
+      'Full-cycle human resource generalist support covering recruitment, onboarding, employee relations, compliance, benefits, performance management, training, and succession planning.',
     image: {
       src: '/images/service-human-resources.jpg',
-      alt: 'Team leader standing with colleagues in a modern office.',
+      alt: 'A professional standing with arms crossed in front of colleagues working at a table.',
     },
     intro:
-      'At the core of any successful organization is a robust Human Resource (HR) department, and our HR personnel are dedicated to ensuring the smooth and efficient operation of all HR functions. From recruitment to policy enforcement, our team is equipped to handle the diverse aspects of human resource management, playing a pivotal role in fostering a productive and compliant workplace environment.',
+      'A good HR function is essential to keeping an organization running smoothly. Our HR team handles everything from recruitment to policy implementation and enforcement, creating a productive and compliant workplace.',
     sections: [
       {
-        heading: 'Technical Capabilities and Services',
+        heading: 'How We Support Your Workforce',
         intro:
-          'Our HR team possesses a wide range of technical capabilities and services, ensuring comprehensive support for both the organization and its employees:',
+          'Our HR team supports your organization and its staff throughout the entire employment lifecycle. Our capabilities include:',
         items: [
           {
             title: 'Training and Compliance Management',
@@ -231,27 +233,55 @@ export const SERVICES: Service[] = [
           },
         ],
       },
+      {
+        heading: 'Succession Planning Support',
+        intro:
+          'We help organizations prepare for personnel changes and maintain continuity in essential operations. Our succession planning support covers:',
+        items: [
+          {
+            title: 'Workforce Continuity',
+            body: 'We help you prepare for personnel changes and maintain continuity in essential operations.',
+          },
+          {
+            title: 'Critical Role Identification',
+            body: 'We help identify the positions and responsibilities that are critical to your operations.',
+          },
+          {
+            title: 'Leadership Development',
+            body: 'We support the development of potential future leaders where appropriate.',
+          },
+          {
+            title: 'Knowledge Transfer',
+            body: 'We help preserve institutional knowledge and operational expertise during transitions.',
+          },
+          {
+            title: 'Leadership Transitions',
+            body: 'We help plan structured leadership transitions when key personnel leave or assume new responsibilities.',
+          },
+        ],
+      },
     ],
+    closing: 'Get in touch to discuss your HR requirements.',
   },
   {
     slug: 'information-technology',
     navLabel: 'Information Technology',
     title: 'Information Technology',
     blurb:
-      'Our team delivers solutions on time and within budget. They possess a broad range of technical capabilities, making them adept at handling diverse IT challenges',
+      "At Roku, our experienced IT professionals offer the advanced skills any organization needs in today's digital domain. We find the right fit for your team and respond quickly, delivering dependable solutions that meet and exceed your goals.",
     description:
       'Secure IT systems, data management, security analysis, NIST and Section 508 compliance, analytics, and full life-cycle project delivery.',
     image: {
       src: '/images/service-information-technology.jpg',
-      alt: 'Software developer working at dual monitors in a modern office.',
+      alt: 'IT professional working at a dual-monitor workstation.',
     },
     intro:
-      "At Roku, we pride ourselves on being a team of experienced IT professionals, equipped with advanced skills and capabilities essential for any organization in today's digital landscape. Our commitment is to find the perfect fit for your team, ensuring that your goals are not just met, but exceeded. With agility at our core, we respond promptly to customer needs and challenges, delivering solutions that are both innovative and reliable.",
+      "At Roku, our experienced IT professionals offer the advanced skills any organization needs in today's digital domain. We find the right fit for your team and respond quickly, delivering dependable solutions that meet and exceed your goals.",
     sections: [
       {
-        heading: 'Technical Excellence and Versatile Expertise',
+        heading: 'What We Deliver in IT',
         intro:
-          'Our team of IT experts is renowned for their ability to deliver solutions on time and within budget. They possess a broad range of technical capabilities, making them adept at handling diverse IT challenges:',
+          'Our IT experts deliver on time and within budget across a broad range of technical challenges. Our capabilities include:',
         items: [
           {
             title: 'Data Management and IT Systems Implementation',
@@ -306,8 +336,8 @@ export const SERVICES: Service[] = [
             body: 'We manage data collection, integration, analytics, sharing, and visualization, turning data into actionable insights.',
           },
           {
-            title: '508 Accessibility Standards Compliance',
-            body: 'Our team ensures compliance scanning, validation, and resolution for 508 accessibility standards.',
+            title: 'Section 508 Accessibility Compliance',
+            body: 'Our team provides Section 508 accessibility scanning, validation, and remediation to help digital products meet federal accessibility requirements.',
           },
           {
             title: 'Data Masking',
@@ -316,26 +346,27 @@ export const SERVICES: Service[] = [
         ],
       },
     ],
+    closing: 'Contact us to discuss your IT requirements.',
   },
   {
     slug: 'program-management',
     navLabel: 'Program Management',
     title: 'Program Management',
     blurb:
-      'Successful project execution depends on strategic management, and our Program Managers excel at overseeing and synchronizing multiple interrelated projects.',
+      'Successful programs are all about the strategic management of interrelated projects. Our Program Managers oversee and coordinate projects, sharing resources, costs, and activities to achieve benefits greater than the sum of the individual projects.',
     description:
       'Program governance, budgeting, resource and stakeholder coordination, risk mitigation, and reporting across interrelated projects.',
     image: {
       src: '/images/service-program-management.jpg',
-      alt: 'Program team reviewing plans during a conference-room briefing.',
+      alt: 'A program team reviewing plans at a whiteboard during a planning session.',
     },
     intro:
-      'At the heart of successful project execution lies the strategic management of multiple, interrelated projects. Our Program Managers excel in this realm, employing a comprehensive approach to oversee and synchronize various projects. Their primary objective is to enhance the overall program by efficiently sharing resources, costs, and activities, thereby driving benefits that transcend individual project scopes.',
+      'Successful programs are all about the strategic management of interrelated projects. Our Program Managers oversee and coordinate projects, sharing resources, costs, and activities to achieve benefits greater than the sum of the individual projects.',
     sections: [
       {
-        heading: 'Technical Capabilities and Services',
+        heading: 'How We Support Your Programs',
         intro:
-          'Our Program Managers are equipped with a wide array of technical capabilities, ensuring effective program execution and management:',
+          'Our Program Managers handle daily operations and keep programs progressing smoothly. Their capabilities include:',
         items: [
           {
             title: 'Programmatic and Operations Support',
@@ -392,6 +423,118 @@ export const SERVICES: Service[] = [
         ],
       },
     ],
+    closing: 'Get in touch to discuss your program management requirements.',
+  },
+  {
+    slug: 'curriculum-development-and-training',
+    navLabel: 'Curriculum Development and Training',
+    title: 'Curriculum Development and Training',
+    blurb:
+      'Well-designed training turns knowledge into performance. We develop curriculum and deliver training that helps organizations build skills, meet standards, and maintain mission readiness.',
+    description:
+      'Training needs assessment, curriculum and course development, classroom, virtual, and blended instruction, compliance tracking, and continuous improvement.',
+    image: {
+      src: '/images/service-curriculum-development-and-training.jpg',
+      alt: 'An instructor presenting to seated attendees in a conference room.',
+    },
+    intro:
+      'Well-designed training turns knowledge into performance. We develop curriculum and deliver training that helps organizations build skills, meet standards, and maintain mission readiness.',
+    sections: [
+      {
+        heading: 'How We Build Skills',
+        intro:
+          'We begin by assessing your training needs, audience, and performance goals, then design learning solutions to match. Our capabilities include:',
+        items: [
+          {
+            title: 'Training Needs Assessment',
+            body: 'We assess your training needs, audience, and performance goals.',
+          },
+          {
+            title: 'Curriculum and Course Development',
+            body: 'We develop curriculum, course materials, facilitator guides, assessments, and job aids.',
+          },
+          {
+            title: 'Classroom, Virtual, and Blended Learning',
+            body: 'We deliver instruction in classroom, virtual, and blended formats.',
+          },
+          {
+            title: 'Regulatory, Certification, and Safety Alignment',
+            body: 'We align content with regulatory, certification, and safety requirements.',
+          },
+          {
+            title: 'Participation and Completion Tracking',
+            body: 'We track participation, completion, and results so you can document compliance.',
+          },
+          {
+            title: 'Outcome Measurement and Continuous Improvement',
+            body: 'After delivery, we gather feedback, measure outcomes, and update materials to keep content current and effective.',
+          },
+          {
+            title: 'Flexible Program Scope',
+            body: "Whether you need a single course or a complete training program, we adapt to your timeline, budget, and organization's needs.",
+          },
+        ],
+      },
+    ],
+    closing: 'Get in touch to talk about your training and curriculum requirements.',
+  },
+  {
+    slug: 'custodial-services',
+    navLabel: 'Custodial Services',
+    title: 'Custodial Services',
+    blurb:
+      'A clean, safe, and well-maintained facility is key to productivity, health, and making a good impression. We provide reliable custodial services to government and commercial facilities of all sizes.',
+    description:
+      'Reliable custodial services for government and commercial facilities, including routine and specialized cleaning, floor care, waste removal, and supply restocking.',
+    image: {
+      src: '/images/service-custodial-services.jpg',
+      alt: 'A cleaning cart with supplies in a tiled commercial hallway.',
+    },
+    intro:
+      'A clean, safe, and well-maintained facility is key to productivity, health, and making a good impression. We provide reliable custodial services to government and commercial facilities of all sizes.',
+    sections: [
+      {
+        heading: 'How We Keep Facilities Clean and Safe',
+        intro:
+          'We provide reliable custodial services built around your facility, schedule, and standards. Our capabilities include:',
+        items: [
+          {
+            title: 'Routine and Specialized Cleaning',
+            body: 'We clean offices, common areas, restrooms, and other facility spaces, including routine and specialized cleaning.',
+          },
+          {
+            title: 'Floor Care',
+            body: 'Our custodial services include floor care for your facility.',
+          },
+          {
+            title: 'Trash and Recycling Removal',
+            body: 'We remove trash and recycling from your facility.',
+          },
+          {
+            title: 'Supply Restocking',
+            body: 'We restock supplies as part of your service plan.',
+          },
+          {
+            title: 'Customized Service Plans',
+            body: 'We develop a service plan around your facility, schedule, and standards.',
+          },
+          {
+            title: 'Safety, Sanitation, and Environmental Compliance',
+            body: 'We follow safety, sanitation, and environmental requirements, including proper handling of cleaning products and equipment.',
+          },
+          {
+            title: 'Quality Control Inspections',
+            body: 'Quality control inspections and attentive communication keep performance consistent.',
+          },
+          {
+            title: 'Flexible Scope and Staffing',
+            body: 'We adjust scope and staffing as your needs change.',
+          },
+        ],
+      },
+    ],
+    closing:
+      'The result is a clean, safe environment that lets you focus on your mission. Contact us to discuss your facility service requirements.',
   },
 ]
 

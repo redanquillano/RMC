@@ -10,7 +10,7 @@ test('loads the home page', async ({ page }) => {
   ).toBeVisible()
   await expect(
     page.getByRole('heading', {
-      name: 'We are dedicated to helping government contractors achieve their full potential.',
+      name: 'We are dedicated to helping public and private sector organizations achieve their full potential.',
     })
   ).toBeVisible()
   await expect(page.getByRole('link', { name: 'Contact us' }).first()).toBeVisible()
@@ -92,6 +92,26 @@ test('loads the deferred home contact form when scrolled into view', async ({ pa
   await expect(page.getByLabel('Inquiry type')).toBeVisible({ timeout: 10_000 })
 })
 
+test('lists all seven services in the desktop services menu', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Services' }).click()
+
+  const menu = page.locator('[data-slot="navigation-menu-content"]')
+  await expect(menu).toBeVisible()
+
+  for (const label of [
+    'Acquisition Support',
+    'Medical Professional Services',
+    'Human Resource Generalist',
+    'Information Technology',
+    'Program Management',
+    'Curriculum Development and Training',
+    'Custodial Services',
+  ]) {
+    await expect(menu.getByRole('link', { name: label, exact: true })).toBeVisible()
+  }
+})
+
 test.describe('mobile navigation', () => {
   test.use({ viewport: { width: 360, height: 800 } })
 
@@ -102,5 +122,26 @@ test.describe('mobile navigation', () => {
     await expect(page.getByRole('heading', { name: 'Menu' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('lists all seven services and opens the selected service', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Open navigation menu' }).click()
+
+    const dialog = page.getByRole('dialog')
+    for (const label of [
+      'Acquisition Support',
+      'Medical Professional Services',
+      'Human Resource Generalist',
+      'Information Technology',
+      'Program Management',
+      'Curriculum Development and Training',
+      'Custodial Services',
+    ]) {
+      await expect(dialog.getByRole('link', { name: label, exact: true })).toBeVisible()
+    }
+
+    await dialog.getByRole('link', { name: 'Curriculum Development and Training' }).click()
+    await expect(page).toHaveURL(/\/services\/curriculum-development-and-training$/)
   })
 })

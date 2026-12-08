@@ -6,11 +6,19 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SERVICES } from '@/lib/services'
 
+const servicesDescription =
+  'RMC provides acquisition and grants support, medical professional services, human resource generalist support, IT, program management, curriculum development and training, and custodial services for public and private sector organizations.'
+
 export const metadata: Metadata = {
   title: 'Services',
-  description:
-    'Acquisition support, medical professional services, human resources, information technology, and program management for government contractors.',
+  description: servicesDescription,
   alternates: { canonical: '/services' },
+  openGraph: {
+    type: 'website',
+    title: 'Services | Roku Management Consulting',
+    description: servicesDescription,
+    url: '/services',
+  },
 }
 
 export default function ServicesPage() {
@@ -34,12 +42,15 @@ export default function ServicesPage() {
               id="services-title"
               className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl"
             >
-              Specialized services for specialized needs.
+              Professional Services You Can Trust
             </h1>
             <div aria-hidden="true" className="gold-rule mt-5" />
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground">
-              Our expert team works closely with businesses to optimize people, processes, and
-              performance—ensuring that your company is well-positioned for growth and success.
+              We pair deep expertise with a pledge to results, helping public and private sector
+              organizations achieve their mission and reach their full potential. Our capabilities
+              span acquisition and grants support, medical professional services, human resource
+              generalist support, information technology, program management, curriculum development
+              and training, and custodial services.
             </p>
           </div>
 
@@ -83,15 +94,18 @@ export default function ServicesPage() {
                   </div>
 
                   <div>
-                    <span className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+                    <span
+                      aria-hidden="true"
+                      className="text-xs font-semibold tracking-[0.16em] text-primary uppercase"
+                    >
                       0{index + 1}
                     </span>
-                    <span className="mt-1.5 block text-lg font-semibold tracking-tight sm:text-xl">
+                    <h3 className="mt-1.5 text-lg font-semibold tracking-tight sm:text-xl">
                       {service.title}
-                    </span>
-                    <span className="mt-2 block max-w-3xl text-sm leading-6 text-muted-foreground">
+                    </h3>
+                    <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
                       {service.blurb}
-                    </span>
+                    </p>
                   </div>
 
                   <span className="hidden size-10 items-center justify-center rounded-full border border-border bg-background/70 text-primary transition-colors group-hover:border-primary/40 group-hover:bg-accent sm:inline-flex">

@@ -22,8 +22,9 @@ export const CERTIFICATIONS = {
 
 export const SERVICES_INTRO = {
   eyebrow: 'Our services',
-  heading: 'We are dedicated to helping government contractors achieve their full potential.',
-  body: 'Our expert team works closely with businesses to optimize people, processes, and performance—ensuring that your company is well-positioned for growth and success.',
+  heading:
+    'We are dedicated to helping public and private sector organizations achieve their full potential.',
+  body: 'Our expert team works closely with organizations to optimize people, processes, and performance—ensuring that you are well-positioned for growth and success.',
 } as const
 
 export const WHY_RMC = {

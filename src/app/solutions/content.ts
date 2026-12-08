@@ -28,7 +28,7 @@ export const SOLUTIONS_PAGE = {
       heading: 'A Workforce Ready for the Mission',
       body: 'The right people, supported in the right way, are the key to performance. We recruit and credential the right professionals, conduct background checks and eligibility verifications, and manage HR programs, training, and compliance. For healthcare organizations, we add a medical element that improves patient care, patient safety, and regulatory compliance. You end up with a ready, compliant team that can deliver straight away and adapt as your requirements change.',
       relatedServices: [
-        { name: 'Human Resources', slug: 'human-resources' },
+        { name: 'Human Resource Generalist', slug: 'human-resources' },
         { name: 'Medical Professional Services', slug: 'medical-professional-services' },
       ],
     },

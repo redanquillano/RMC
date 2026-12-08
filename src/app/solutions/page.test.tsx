@@ -32,7 +32,7 @@ describe('SolutionsPage', () => {
     expect(
       screen.getByRole('link', { name: 'Acquisition/Grants and Agreements Support' })
     ).toHaveAttribute('href', '/services/acquisition-support')
-    expect(screen.getByRole('link', { name: 'Human Resources' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Human Resource Generalist' })).toHaveAttribute(
       'href',
       '/services/human-resources'
     )

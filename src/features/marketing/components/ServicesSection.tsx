@@ -3,8 +3,10 @@ import Link from 'next/link'
 import {
   ArrowRight,
   FileCheck2,
+  GraduationCap,
   LayoutDashboard,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
   Users,
   type LucideIcon,
@@ -20,6 +22,8 @@ const SERVICE_ICONS: Record<string, LucideIcon> = {
   'human-resources': Users,
   'information-technology': ShieldCheck,
   'program-management': LayoutDashboard,
+  'curriculum-development-and-training': GraduationCap,
+  'custodial-services': Sparkles,
 }
 
 export function ServicesSection() {
@@ -45,6 +49,7 @@ export function ServicesSection() {
           {SERVICES.map((service, index) => {
             const Icon = SERVICE_ICONS[service.slug] ?? FileCheck2
             const featured = index < 2
+            const wide = index >= SERVICES.length - 2
 
             return (
               <Link
@@ -55,7 +60,10 @@ export function ServicesSection() {
                   'group card-interactive overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                   featured
                     ? 'relative flex min-h-[20rem] flex-col justify-end border border-white/10 bg-[#191813] p-6 text-white shadow-[0_26px_70px_-42px_rgba(25,24,19,0.75)] hover:border-white/25 hover:shadow-[0_34px_90px_-40px_rgba(25,24,19,0.85)] lg:col-span-3'
-                    : 'glass-panel flex h-full flex-col hover:border-primary/30 lg:col-span-2'
+                    : cn(
+                        'glass-panel flex h-full flex-col hover:border-primary/30',
+                        wide ? 'lg:col-span-3' : 'lg:col-span-2'
+                      )
                 )}
               >
                 {featured ? (

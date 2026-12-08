@@ -75,7 +75,7 @@ test('keeps scroll reveals and hover motion off for reduced motion', async ({ pa
 
   await expect(page.locator('html')).not.toHaveAttribute('data-reveal-ready', 'true')
 
-  const card = serviceCard(page, /Human Resources/)
+  const card = serviceCard(page, /Human Resource Generalist/)
   await expect(card).toHaveCSS('opacity', '1')
 
   await card.hover()
@@ -88,7 +88,7 @@ test('reveals content on a mobile viewport without relying on hover', async ({ p
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
 
-  const card = serviceCard(page, /Human Resources/)
+  const card = serviceCard(page, /Human Resource Generalist/)
   await card.scrollIntoViewIfNeeded()
 
   await expect(card).toHaveClass(/is-revealed/)
@@ -113,7 +113,7 @@ test.describe('without JavaScript', () => {
       })
     ).toBeVisible()
 
-    const card = serviceCard(page, /Human Resources/)
+    const card = serviceCard(page, /Human Resource Generalist/)
     await expect(card).toBeVisible()
     await expect(page.locator('html')).not.toHaveAttribute('data-reveal-ready', 'true')
   })

@@ -10,7 +10,7 @@ export const SITE = {
   legalName: 'Roku Management Consulting, LLC',
   tagline: 'Innovative Solutions for Government Contractors',
   description:
-    'Roku Management Consulting delivers acquisition support, medical professional services, human resources, IT, and program management for government contractors.',
+    'Roku Management Consulting delivers acquisition support, medical professional services, human resource generalist support, IT, program management, curriculum development and training, and custodial services for government and commercial organizations.',
   url: SITE_URL,
   phone: '+1 (804) 326-4040',
   phoneHref: 'tel:+18043264040',
