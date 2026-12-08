@@ -4,7 +4,7 @@ Static, repository-managed career listings. There is no database, CMS, applicant
 
 ## Job data
 
-`src/features/careers/data/positions.ts` exports `POSITIONS`, the single source of truth. Every listed object is rendered and selectable in the application form; there is no open/closed status gate. The array is empty until verified, client-approved listings are supplied. **Active listings belong in `POSITIONS`; `EXAMPLE_POSITIONS` in `positions.example.ts` is non-active documentation only.**
+`src/features/careers/data/positions.ts` exports `POSITIONS` for structured catalog listings. Application-form positions are derived 1:1 from the displayed job-description PDF cards via `getApplicationPositions()` in `jobDescriptions.ts` (stable `id` = slug, canonical `title`); there is no open/closed status gate. **Active structured listings belong in `POSITIONS`; `EXAMPLE_POSITIONS` in `positions.example.ts` is non-active documentation only.**
 
 Each `JobPosition` requires:
 
@@ -60,15 +60,16 @@ For a concrete non-active example, see `src/features/careers/data/positions.exam
 `public/RokuManagement_JobDescriptions/` at build time and renders them inside
 the single `<AvailablePositions>` section on `/careers`; available positions and
 job descriptions are one section, with no separate `Job Descriptions` section.
-**This is a library of reference job descriptions, NOT a list of
-confirmed-current openings**; openings remain in `POSITIONS`. Rules:
+The displayed PDF cards are also the application positions: `getApplicationPositions()` derives
+`{ id: slug, title }` 1:1 from `JOB_DESCRIPTIONS` for the form autocomplete, Apply Now preselection,
+and server-side validation. Rules:
 
 - Only real `.pdf` files are listed; **non-empty + `%PDF-` validated**; invalid files are omitted.
 - **Link uses the actual `readdirSync` filename**, URL-encoded, same-origin (`/RokuManagement_JobDescriptions/<file>.pdf`); no `..`, `?`, `#`; source `&`, spaces, `–`, and misspellings (e.g. `PROGRAMER`, `ACCOUNT MANAGER – 1.pdf`) are preserved, never silently fixed.
 - **Title** = `rename-manifest.csv` `JobTitle`, **verified against actual disk name**, fallback filename stem; `rename-manifest` matching is normalized but links use real names. Original `OldName` + source `Url` are carried; `Status` is reported, **not** used to infer openings.
 - **No invented fields:** no `status`, `category`, `location`, `employmentType`, `summary`, or `salary`.
 - `jobDescriptionsReport` exposes counts + `unmatchedPdfs`, `unmatchedManifestRows`, `discrepancies`, `omittedInvalidPdfs` (nothing auto-fixed); covered by `jobDescriptions.test.ts`.
-- PDFs are **not emailed**; applicants use **Apply Now → `/careers#apply`** (reference PDFs are not confirmed openings, so nothing is preselected) or a position-specific **Apply Now → `/careers?position=<title>#apply`** on approved openings, which preselects but does not skip server-side validation. This section does not move/copy PDFs; the sibling `rename-manifest.csv`/`manifest.csv` are source provenance, not generated. **Not** part of `POSITIONS`; `POSITIONS`-based `descriptionFile` rules below are unchanged.
+- PDFs are **not emailed**; each card's **Apply Now → `/careers?positionId=<slug>#apply`** preselects that card's canonical title in the application form (validated against the shared derived list; server-side validation still applies). This section does not move/copy PDFs; the sibling `rename-manifest.csv`/`manifest.csv` are source provenance, not generated. `POSITIONS`-based `descriptionFile` rules below are unchanged.
 - Careers content does not use scroll-reveal entrance hooks; it is visible immediately. Styling reuses `card-interactive`, `motion-reduce`, `focus-visible`, semantic HTML.
 
 ## Job-description PDFs
@@ -83,8 +84,8 @@ Only `/careers/*.pdf` paths are accepted. Missing, empty, invalid, or non-PDF fi
 
 Recruitment is **separate from the Contact Us form**. The Contact Us page handles general inquiries only; job applications use a **dedicated Careers application form** (`JobApplicationForm`, section `#apply` on `/careers`).
 
-- **Apply Now** on a listed position → `/careers?position=<encoded-title>#apply`, preselecting that position (sanitized + re-validated server-side; user can change it). Reference-PDF **Apply Now** → `/careers#apply` without preselecting, since those PDFs are not confirmed openings.
-- Form fields: **Full Name** (required), **Email Address** (required, valid), **Position Applying For** (required dropdown; every listed `POSITIONS` entry as its own option; no free text; **no invented vacancies**), **Resume Upload** (required; PDF only; ≤ 4 MB; client + server validation incl. PDF magic bytes; replace/remove; filename shown). Plus Cloudflare Turnstile + honeypot. Loading/success/failure + inline validation; double-submit blocked; success shown only after the email service confirms.
-- **Positions source of truth** is `POSITIONS`, shared by the listing and dropdown with no availability gate. With an empty list, the dropdown simply has no options; the required-field validation still applies and the server only accepts listed titles. **The client must confirm listings** before adding verified entries.
+- **Apply Now** on a displayed PDF card → `/careers?positionId=<slug>#apply`, preselecting that card's canonical title (sanitized + validated against the shared derived list + re-validated server-side; user can change it).
+- Form fields: **Full Name** (required), **Email Address** (required, valid), **Position Applying For** (required searchable autocomplete; every displayed PDF-card position as a suggestion; typing alone never sets a valid value — only selecting a suggestion submits its canonical title), **Resume Upload** (required; PDF only; ≤ 4 MB; client + server validation incl. PDF magic bytes; replace/remove; filename shown). Plus Cloudflare Turnstile + honeypot. Loading/success/failure + inline validation; double-submit blocked; success shown only after the email service confirms.
+- **Application positions source of truth** is `JOB_DESCRIPTIONS` via `getApplicationPositions()`, shared by the displayed cards, autocomplete, preselection, and server validation, with no availability gate.
 - Submission posts multipart to **`POST /api/careers/apply`** → `processCareersApplication`, which re-validates everything server-side, attaches the actual resume, and sends a careers-specific email via the **existing Resend `sendMail`** to `OUTLOOK_NOTIFY_EMAIL`. No storage, no Microsoft Graph, no direct SharePoint; **Website → Outlook → (external Power Automate) → SharePoint**.
 - Email: subject `[CAREERS APPLICATION] - {Position} - {Applicant Name}`; body labels `Submission Type: Careers Application`, `Full Name`, `Email Address`, `Position Applying For`. See `docs/guides/outlook-sharepoint-automation.md` and `docs/guides/env-variables.md`.

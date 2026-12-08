@@ -1,12 +1,20 @@
 'use client'
 
-import { useRef, useState, type BaseSyntheticEvent, type ChangeEvent } from 'react'
+import {
+  useId,
+  useRef,
+  useState,
+  type BaseSyntheticEvent,
+  type ChangeEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { CheckCircle2, FileText, Loader2, Upload, X } from 'lucide-react'
-import type { JobPosition } from '@/features/careers/data/positions'
+import type { ApplicationPosition } from '@/features/careers/data/jobDescriptions'
 import {
   CAREERS_RESUME_FIELD,
   careersApplicationSchema,
@@ -26,21 +34,14 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { TurnstileWidget } from '@/features/contact/components/TurnstileWidget'
 
 /**
  * Dedicated job application form on the Careers page. This is a SEPARATE
  * submission type from the general contact inquiry form; it posts to
- * `POST /api/careers/apply`. Positions come from the approved server-side
- * `POSITIONS` source; an empty list disables submission. Client validation is
- * UX only — every field + the resume is re-validated server-side.
+ * `POST /api/careers/apply`. Positions are derived from the same displayed
+ * job-description cards the applicant sees. Client validation is UX only —
+ * every field + the resume is re-validated server-side.
  */
 
 const FIELD_NAMES = ['fullName', 'email', 'position'] as const
@@ -67,9 +68,9 @@ function validateCareersResume(file: File): string | null {
 type Status = { tone: 'idle' | 'error' | 'success'; message: string }
 
 type JobApplicationFormProps = {
-  /** Approved listed positions from `getPositions()`. */
-  positions: JobPosition[]
-  /** Optional preselected position; only honored if it matches a listed position. */
+  /** Positions derived from the displayed job-description cards. */
+  positions: ApplicationPosition[]
+  /** Optional preselected canonical title; only honored if it matches a listed position. */
   initialPosition?: string
 }
 
@@ -109,6 +110,11 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
   const [submitted, setSubmitted] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
   const [turnstileReset, setTurnstileReset] = useState(0)
+  const [positionQuery, setPositionQuery] = useState(safeInitialPosition)
+  const [positionOpen, setPositionOpen] = useState(false)
+  const [showAllPositions, setShowAllPositions] = useState(false)
+  const [highlightedIndex, setHighlightedIndex] = useState(-1)
+  const positionListboxId = useId()
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
   const resetTurnstile = () => {
@@ -153,6 +159,10 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
     setResume(null)
     setFileError('')
     form.reset({ fullName: '', email: '', position: safeInitialPosition, website: '' })
+    setPositionQuery(safeInitialPosition)
+    setPositionOpen(false)
+    setShowAllPositions(false)
+    setHighlightedIndex(-1)
     if (fileInputRef.current) fileInputRef.current.value = ''
     resetTurnstile()
   }
@@ -167,6 +177,15 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
       form.setError('position', {
         type: 'manual',
         message: 'Choose the position you are applying for.',
+      })
+      form.setFocus('position')
+      return
+    }
+
+    if (!positions.some((position) => position.title === values.position)) {
+      form.setError('position', {
+        type: 'manual',
+        message: 'Choose a position from the list.',
       })
       form.setFocus('position')
       return
@@ -226,6 +245,10 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
       // Success only after the email service confirms successful submission.
       if (response.ok && data.ok === true) {
         form.reset({ fullName: '', email: '', position: safeInitialPosition, website: '' })
+        setPositionQuery(safeInitialPosition)
+        setPositionOpen(false)
+        setShowAllPositions(false)
+        setHighlightedIndex(-1)
         setResume(null)
         setFileError('')
         setSubmitted(true)
@@ -371,31 +394,174 @@ export function JobApplicationForm({ positions, initialPosition = '' }: JobAppli
         <FormField
           control={form.control}
           name="position"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                Position Applying For{' '}
-                <span className="text-destructive" aria-hidden="true">
-                  *
-                </span>
-              </FormLabel>
-              <Select value={field.value} onValueChange={field.onChange} required>
-                <FormControl>
-                  <SelectTrigger className="h-10 w-full" aria-required="true">
-                    <SelectValue placeholder="Choose a position" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {positions.map((position) => (
-                    <SelectItem key={position.id} value={position.title}>
-                      {position.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
+          render={({ field }) => {
+            const normalizedQuery = positionQuery.trim().toLowerCase()
+            const filteredPositions = normalizedQuery
+              ? positions.filter((position) =>
+                  position.title.toLowerCase().includes(normalizedQuery)
+                )
+              : positions
+            const visiblePositions = showAllPositions ? positions : filteredPositions
+            const activeIndex =
+              highlightedIndex >= 0 && highlightedIndex < visiblePositions.length
+                ? highlightedIndex
+                : visiblePositions.findIndex((position) => position.title === field.value)
+
+            const selectPosition = (position: ApplicationPosition) => {
+              field.onChange(position.title)
+              setPositionQuery(position.title)
+              setPositionOpen(false)
+              setShowAllPositions(false)
+              setHighlightedIndex(-1)
+            }
+
+            const openSuggestions = () => {
+              const showAll = positionQuery.trim() === '' || positionQuery === field.value
+              const list = showAll ? positions : filteredPositions
+              const selectedIndex = list.findIndex((position) => position.title === field.value)
+
+              setShowAllPositions(showAll)
+              setPositionOpen(true)
+              setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : list.length > 0 ? 0 : -1)
+            }
+
+            const handlePositionKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+              if (event.key === 'ArrowDown') {
+                event.preventDefault()
+                if (!positionOpen) {
+                  openSuggestions()
+                  return
+                }
+                if (visiblePositions.length > 0) {
+                  setHighlightedIndex((index) =>
+                    index < 0 ? 0 : (index + 1) % visiblePositions.length
+                  )
+                }
+              } else if (event.key === 'ArrowUp') {
+                event.preventDefault()
+                if (!positionOpen) {
+                  openSuggestions()
+                  return
+                }
+                if (visiblePositions.length > 0) {
+                  setHighlightedIndex((index) =>
+                    index < 0
+                      ? visiblePositions.length - 1
+                      : (index - 1 + visiblePositions.length) % visiblePositions.length
+                  )
+                }
+              } else if (event.key === 'Enter' && positionOpen) {
+                event.preventDefault()
+                const position = visiblePositions[activeIndex]
+                if (position) selectPosition(position)
+              } else if (event.key === 'Escape') {
+                setPositionOpen(false)
+                setHighlightedIndex(-1)
+              }
+            }
+
+            return (
+              <FormItem>
+                <FormLabel>
+                  Position Applying For{' '}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </FormLabel>
+                <div
+                  className="relative"
+                  onBlur={(event: FocusEvent<HTMLDivElement>) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      setPositionOpen(false)
+                      setHighlightedIndex(-1)
+                      field.onBlur()
+                    }
+                  }}
+                >
+                  <FormControl>
+                    <Input
+                      {...field}
+                      value={positionQuery}
+                      onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                        const value = event.target.value
+                        setPositionQuery(value)
+                        setShowAllPositions(false)
+                        setPositionOpen(true)
+                        if (value !== field.value) field.onChange('')
+                        const matches = value.trim()
+                          ? positions.filter((position) =>
+                              position.title.toLowerCase().includes(value.trim().toLowerCase())
+                            )
+                          : positions
+                        setHighlightedIndex(matches.length > 0 ? 0 : -1)
+                      }}
+                      onFocus={openSuggestions}
+                      onClick={openSuggestions}
+                      onKeyDown={handlePositionKeyDown}
+                      placeholder="Choose a position"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded={positionOpen}
+                      aria-controls={positionListboxId}
+                      aria-activedescendant={
+                        positionOpen && activeIndex >= 0
+                          ? `${positionListboxId}-${visiblePositions[activeIndex]?.id}`
+                          : undefined
+                      }
+                      autoComplete="off"
+                      required
+                      aria-required="true"
+                      className="h-10 w-full"
+                    />
+                  </FormControl>
+                  {positionOpen && (
+                    <ul
+                      id={positionListboxId}
+                      role="listbox"
+                      className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+                    >
+                      {visiblePositions.length === 0 ? (
+                        <li
+                          role="option"
+                          aria-selected={false}
+                          className="px-2 py-1.5 text-sm text-muted-foreground"
+                        >
+                          No matching positions found
+                        </li>
+                      ) : (
+                        visiblePositions.map((position, index) => (
+                          <li
+                            key={position.id}
+                            id={`${positionListboxId}-${position.id}`}
+                            role="option"
+                            aria-selected={index === activeIndex}
+                          >
+                            <button
+                              type="button"
+                              tabIndex={-1}
+                              onMouseDown={(event) => {
+                                event.preventDefault()
+                                selectPosition(position)
+                              }}
+                              onClick={() => selectPosition(position)}
+                              onMouseEnter={() => setHighlightedIndex(index)}
+                              className={cn(
+                                'flex w-full items-center rounded-md px-2 py-1.5 text-left text-sm',
+                                index === activeIndex && 'bg-accent text-accent-foreground'
+                              )}
+                            >
+                              {position.title}
+                            </button>
+                          </li>
+                        ))
+                      )}
+                    </ul>
+                  )}
+                </div>
+                <FormMessage />
+              </FormItem>
+            )
+          }}
         />
 
         <div className="grid gap-2">

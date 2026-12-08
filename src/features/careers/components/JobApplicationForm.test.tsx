@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import type { JobPosition } from '@/features/careers/data/positions'
+import type { ApplicationPosition } from '@/features/careers/data/jobDescriptions'
 import { JobApplicationForm } from './JobApplicationForm'
 
-const positions: JobPosition[] = [
-  { id: 'analyst-1', title: 'Analyst I', category: 'Analytics' },
-  { id: 'pm-1', title: 'Program Manager', category: 'Operations' },
+const positions: ApplicationPosition[] = [
+  { id: 'analyst-1', title: 'Analyst I' },
+  { id: 'pm-1', title: 'Program Manager' },
 ]
 
 const pdfFile = () =>
@@ -33,8 +33,54 @@ describe('JobApplicationForm', () => {
     expect(screen.getByLabelText(/Resume Upload/)).toHaveAttribute('accept', '.pdf,application/pdf')
     expect(screen.getByText(/PDF only/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Submit Application' })).toBeInTheDocument()
-    // no free-text position field; position is a combobox
+    // searchable combobox (not a free-text-only field)
     expect(screen.getByRole('combobox', { name: /Position Applying For/ })).toBeInTheDocument()
+  })
+
+  test('focus shows all positions, typing filters, and selection populates the canonical title', () => {
+    render(<JobApplicationForm positions={positions} />)
+
+    const input = screen.getByRole('combobox', { name: /Position Applying For/ })
+    fireEvent.focus(input)
+
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Analyst I',
+      'Program Manager',
+    ])
+
+    fireEvent.change(input, { target: { value: 'analyst' } })
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Analyst I'])
+
+    fireEvent.change(input, { target: { value: 'zzz-no-match' } })
+    expect(screen.getByText('No matching positions found')).toBeInTheDocument()
+
+    fireEvent.change(input, { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Program Manager' }))
+    expect(input).toHaveValue('Program Manager')
+  })
+
+  test('keyboard selection works and arbitrary typed text cannot be submitted', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }))
+    render(<JobApplicationForm positions={positions} />)
+
+    fillScalars()
+    fireEvent.change(screen.getByLabelText(/Resume Upload/), { target: { files: [pdfFile()] } })
+
+    const input = screen.getByRole('combobox', { name: /Position Applying For/ })
+    fireEvent.focus(input)
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(input).toHaveValue('Program Manager')
+
+    fireEvent.change(input, { target: { value: 'CEO of Everything' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Submit Application' }))
+
+    await waitFor(() =>
+      expect(screen.getByText(/Choose the position you are applying for/)).toBeInTheDocument()
+    )
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   test('empty position list => enabled required dropdown and submit with no availability message', () => {

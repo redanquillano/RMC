@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   getOutlookNotifyRecipients: vi.fn(() => ['outlook-inbox@example.com']),
   verifyTurnstile: vi.fn(async () => true),
   validateUploadedFiles: vi.fn(),
-  findPositionByTitle: vi.fn(),
+  findApplicationPositionByTitle: vi.fn(),
 }))
 
 vi.mock('@/lib/email', () => ({ sendMail: mocks.sendMail }))
@@ -17,8 +17,8 @@ vi.mock('@/features/contact/server/turnstile', () => ({ verifyTurnstile: mocks.v
 vi.mock('@/features/contact/server/files', () => ({
   validateUploadedFiles: mocks.validateUploadedFiles,
 }))
-vi.mock('@/features/careers/data/positions', () => ({
-  findPositionByTitle: mocks.findPositionByTitle,
+vi.mock('@/features/careers/data/jobDescriptions', () => ({
+  findApplicationPositionByTitle: mocks.findApplicationPositionByTitle,
 }))
 
 import { processCareersApplication } from './careersService'
@@ -62,7 +62,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.getOutlookNotifyRecipients.mockReturnValue(['outlook-inbox@example.com'])
   mocks.verifyTurnstile.mockResolvedValue(true)
-  mocks.findPositionByTitle.mockReturnValue(LISTED_POSITION)
+  mocks.findApplicationPositionByTitle.mockReturnValue(LISTED_POSITION)
   mocks.validateUploadedFiles.mockResolvedValue({ ok: true, files: [validResume] })
   mocks.sendMail.mockResolvedValue({ id: 'mail-1' })
 })
@@ -167,7 +167,7 @@ describe('processCareersApplication', () => {
   })
 
   test('rejects an unapproved / free-text position even with client data', async () => {
-    mocks.findPositionByTitle.mockReturnValue(undefined)
+    mocks.findApplicationPositionByTitle.mockReturnValue(undefined)
 
     const result = await processCareersApplication({
       formData: makeForm({ position: 'CEO (self-appointed)' }),

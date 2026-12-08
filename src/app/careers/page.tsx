@@ -6,7 +6,13 @@ import {
 } from '@/features/careers/data/positions'
 import { CareersHero } from '@/features/careers/components/CareersHero'
 import { AvailablePositions } from '@/features/careers/components/AvailablePositions'
-import { JOB_DESCRIPTIONS } from '@/features/careers/data/jobDescriptions'
+import {
+  JOB_DESCRIPTIONS,
+  findApplicationPositionById,
+  findApplicationPositionByTitle,
+  getApplicationPositions,
+  type ApplicationPosition,
+} from '@/features/careers/data/jobDescriptions'
 import { ApplicationProcess } from '@/features/careers/components/ApplicationProcess'
 import { CareersCta } from '@/features/careers/components/CareersCta'
 import { JobApplicationForm } from '@/features/careers/components/JobApplicationForm'
@@ -35,21 +41,31 @@ function firstParam(value: SearchParamValue): string {
 
 export default async function CareersPage({ searchParams }: { searchParams?: SearchParams }) {
   const positions = getPositions()
+  const applicationPositions = getApplicationPositions()
   const params = searchParams ? await searchParams : {}
 
-  // Optional preselection. The query value only preselects a dropdown option; it
-  // is sanitized, must match an approved listed position, and is re-validated
-  // server-side on submission. Unknown values silently preselect nothing.
+  // Optional preselection from a card's Apply Now link. The stable position
+  // ID (preferred) or legacy title is sanitized and validated against the
+  // shared application-position source; unknown values preselect nothing.
+  // The selected canonical title is re-validated server-side on submission.
+  const requestedPositionId = sanitizePositionQuery(firstParam(params.positionId))
   const requestedPosition = sanitizePositionQuery(firstParam(params.position))
-  const initialPosition = requestedPosition
-    ? (findPositionByTitle(requestedPosition)?.title ?? '')
-    : ''
+  const initialPosition = requestedPositionId
+    ? (findApplicationPositionById(requestedPositionId)?.title ?? '')
+    : requestedPosition
+      ? (findApplicationPositionByTitle(requestedPosition)?.title ??
+        findPositionByTitle(requestedPosition)?.title ??
+        '')
+      : ''
 
   return (
     <>
       <CareersHero />
       <AvailablePositions positions={positions} items={JOB_DESCRIPTIONS} />
-      <JobApplicationFormSection positions={positions} initialPosition={initialPosition} />
+      <JobApplicationFormSection
+        positions={applicationPositions}
+        initialPosition={initialPosition}
+      />
       <ApplicationProcess />
       <CareersCta />
     </>
@@ -60,7 +76,7 @@ function JobApplicationFormSection({
   positions,
   initialPosition,
 }: {
-  positions: ReturnType<typeof getPositions>
+  positions: ApplicationPosition[]
   initialPosition: string
 }) {
   return (

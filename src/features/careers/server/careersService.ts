@@ -1,7 +1,7 @@
 import 'server-only'
 import { getOutlookNotifyRecipients } from '@/lib/env'
 import { sendMail, type MailAttachment } from '@/lib/email'
-import { findPositionByTitle } from '@/features/careers/data/positions'
+import { findApplicationPositionByTitle } from '@/features/careers/data/jobDescriptions'
 import { MAX_TOTAL_FILE_SIZE } from '@/features/contact/constants'
 // Reuse the shared, already-audited upload validation (extension + magic bytes
 // + size caps + filename sanitization + in-memory Buffer; no persistence).
@@ -77,9 +77,9 @@ export async function processCareersApplication({
   }
 
   // Server-side listed-position check. Client choice + query params are not
-  // trusted; only a listed POSITIONS entry passes. Every listed position is
-  // accepted; there is no availability gate.
-  const matched = findPositionByTitle(parsed.data.position)
+  // trusted; only a title from the shared displayed-position source passes.
+  // Every listed position is accepted; there is no availability gate.
+  const matched = findApplicationPositionByTitle(parsed.data.position)
   if (!matched) {
     return { status: 'invalid', fields: { position: 'Choose a position.' } }
   }

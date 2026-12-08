@@ -2,7 +2,13 @@ import { describe, expect, test, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
-import { JOB_DESCRIPTIONS, jobDescriptionsReport } from './jobDescriptions'
+import {
+  JOB_DESCRIPTIONS,
+  findApplicationPositionById,
+  findApplicationPositionByTitle,
+  getApplicationPositions,
+  jobDescriptionsReport,
+} from './jobDescriptions'
 import { POSITIONS } from './positions'
 
 describe('JOB_DESCRIPTIONS', () => {
@@ -51,6 +57,22 @@ describe('JOB_DESCRIPTIONS', () => {
     expect(new Set(slugs).size).toBe(slugs.length)
     expect(slugs).toContain('sme-i-cs')
     expect(slugs).toContain('applications-programer-ii')
+  })
+
+  test('derives one selectable application position per displayed PDF card', () => {
+    const positions = getApplicationPositions()
+
+    expect(positions).toHaveLength(JOB_DESCRIPTIONS.length)
+    expect(positions).toEqual(
+      JOB_DESCRIPTIONS.map((item) => ({ id: item.slug, title: item.title }))
+    )
+    expect(findApplicationPositionById('account-manager-1')).toEqual({
+      id: 'account-manager-1',
+      title: 'ACCOUNT MANAGER – 1',
+    })
+    expect(findApplicationPositionByTitle(' account manager – 1 ')?.id).toBe('account-manager-1')
+    expect(findApplicationPositionById('not-a-position')).toBeUndefined()
+    expect(findApplicationPositionByTitle('Not A Position')).toBeUndefined()
   })
 
   test('report tracks matching + discrepancies, no invalid PDFs', () => {

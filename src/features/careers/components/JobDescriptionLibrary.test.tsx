@@ -19,8 +19,9 @@ describe('JobDescriptionLibrary', () => {
     render(<JobDescriptionLibrary items={items} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Job Descriptions' })).toBeInTheDocument()
     expect(
-      screen.getByText(/not a confirmation that a position is listed above/i)
+      screen.getByText(/job-description PDFs to see what each role entails/i)
     ).toBeInTheDocument()
+    expect(screen.getByText(/Apply for a position below/i)).toBeInTheDocument()
   })
 
   test('PDF link opens in new tab with safe rel + accessible name', () => {
@@ -34,11 +35,11 @@ describe('JobDescriptionLibrary', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  test('apply link goes to dedicated careers form; NOT marked as opening', () => {
+  test('apply link preselects its own position by stable ID; NOT marked as opening', () => {
     render(<JobDescriptionLibrary items={items} />)
     expect(screen.getByRole('link', { name: 'Apply Now for SOFTWARE ENGINEER I' })).toHaveAttribute(
       'href',
-      '/careers#apply'
+      '/careers?positionId=software-engineer-i#apply'
     )
     expect(screen.queryByText(/\bOpen\b/)).not.toBeInTheDocument()
   })

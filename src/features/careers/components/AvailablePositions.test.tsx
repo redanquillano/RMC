@@ -40,11 +40,11 @@ describe('AvailablePositions', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  test('apply link goes to dedicated careers form; NOT marked as opening', () => {
+  test('apply link preselects its own position by stable ID; NOT marked as opening', () => {
     renderAvailable()
     expect(screen.getByRole('link', { name: 'Apply Now for SOFTWARE ENGINEER I' })).toHaveAttribute(
       'href',
-      '/careers#apply'
+      '/careers?positionId=software-engineer-i#apply'
     )
     expect(screen.queryByText(/\bOpen\b/)).not.toBeInTheDocument()
   })

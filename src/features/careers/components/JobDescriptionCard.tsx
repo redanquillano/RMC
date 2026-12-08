@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button'
 import type { JobDescription } from '@/features/careers/data/jobDescriptions'
 
 export function JobDescriptionCard({ item }: { item: JobDescription }) {
-  // Reference job-description PDFs are NOT confirmed openings, so Apply Now goes
-  // to the dedicated Careers application form without preselecting anything.
-  const applyHref = '/careers#apply'
+  // Apply Now preselects this card's position (by stable slug ID) in the
+  // dedicated Careers application form; the page validates the ID against
+  // the shared application-position source before preselecting.
+  const applyHref = `/careers?positionId=${encodeURIComponent(item.slug)}#apply`
 
   return (
     <article className="card-interactive flex h-full flex-col rounded-2xl border border-border/70 bg-card/70 p-5 sm:p-6">

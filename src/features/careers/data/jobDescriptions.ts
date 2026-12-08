@@ -1,12 +1,11 @@
-
 import 'server-only'
 import { closeSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 /**
  * Job-description library sourced from real PDFs in
- * `public/RokuManagement_JobDescriptions/`. This is NOT a list of confirmed-open
- * positions; openings remain in `POSITIONS` (`positions.ts`).
+ * `public/RokuManagement_JobDescriptions/`. The displayed cards are derived
+ * 1:1 into application positions via `getApplicationPositions()` below.
  *
  * Titles come from `rename-manifest.csv` `JobTitle`, verified against the actual
  * on-disk filename; nothing is invented. Links use the real `readdirSync` name
@@ -271,8 +270,41 @@ function loadJobDescriptions(): { items: JobDescription[]; report: JobDescriptio
 
 const loaded = loadJobDescriptions()
 
-/** Job-description PDFs (not confirmed openings). */
+/** Job-description PDFs; each displayed card is also an application position (see `getApplicationPositions` below). */
 export const JOB_DESCRIPTIONS: JobDescription[] = loaded.items
+
+export type ApplicationPosition = {
+  /** Stable identifier derived from the displayed job-description card. */
+  id: string
+  /** Canonical position title shown on the card and submitted by the form. */
+  title: string
+}
+
+/**
+ * Positions applicants can apply for, derived 1:1 from the displayed
+ * job-description PDF cards. This is the single source shared by the
+ * Careers listings, the application autocomplete, Apply Now preselection,
+ * and server-side validation.
+ */
+export function getApplicationPositions(): ApplicationPosition[] {
+  return JOB_DESCRIPTIONS.map((item) => ({ id: item.slug, title: item.title }))
+}
+
+export function findApplicationPositionById(id: string): ApplicationPosition | undefined {
+  const normalizedId = id.trim()
+  if (!normalizedId) return undefined
+
+  return getApplicationPositions().find((position) => position.id === normalizedId)
+}
+
+export function findApplicationPositionByTitle(title: string): ApplicationPosition | undefined {
+  const normalizedTitle = title.trim().toLowerCase()
+  if (!normalizedTitle) return undefined
+
+  return getApplicationPositions().find(
+    (position) => position.title.trim().toLowerCase() === normalizedTitle
+  )
+}
 
 /** Integrity/discrepancy report (surfaced in build + tests; nothing auto-fixed). */
 export const jobDescriptionsReport: JobDescriptionsReport = loaded.report
