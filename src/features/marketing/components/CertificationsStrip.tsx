@@ -43,7 +43,7 @@ export function CertificationsStrip({
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-6">{heading}</h2>
           <div aria-hidden="true" className="gold-rule mx-auto mb-10" />
 
-          <div className="glass-panel-strong rounded-2xl p-6 sm:p-10 mx-auto max-w-[38rem] border border-border flex flex-wrap items-center justify-center gap-6">
+          <div className="glass-panel-strong rounded-2xl p-4 sm:p-6 mx-auto max-w-[38rem] border border-border grid grid-cols-4 items-center justify-center gap-2 sm:gap-4">
             {CERTIFICATIONS.logos.map((logo) => (
               <Image
                 key={logo.src}
@@ -51,9 +51,9 @@ export function CertificationsStrip({
                 alt={logo.alt}
                 width={180}
                 height={180}
-                sizes="(max-width: 640px) 40vw, 12rem"
+                sizes="(max-width: 639px) 3rem, (max-width: 1023px) 4rem, 5rem"
                 quality={100}
-                className="h-auto w-28 max-w-full sm:w-36"
+                className="mx-auto h-12 w-12 max-w-full object-contain sm:h-16 sm:w-16 lg:h-20 lg:w-20"
               />
             ))}
           </div>
