@@ -44,6 +44,7 @@ export const NAV_ITEMS: NavItem[] = [
       href: `/services/${service.slug}`,
     })),
   },
+  { label: 'Solutions', href: '/solutions' },
   { label: 'Careers', href: '/careers' },
   { label: 'Partnerships', href: '/partnerships' },
   { label: 'Contact', href: '/contact' },

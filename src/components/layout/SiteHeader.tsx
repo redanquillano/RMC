@@ -34,6 +34,7 @@ const aboutItem = NAV_ITEMS.find((item) => item.href === '/about')
 const careersItem = NAV_ITEMS.find((item) => item.href === '/careers')
 const partnershipsItem = NAV_ITEMS.find((item) => item.href === '/partnerships')
 const servicesItem = NAV_ITEMS.find((item) => item.href === '/services')
+const solutionsItem = NAV_ITEMS.find((item) => item.href === '/solutions')
 
 const navLinkClass =
   'relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
@@ -116,6 +117,24 @@ export function SiteHeader() {
                         </div>
                       </div>
                     </NavigationMenuContent>
+                  </NavigationMenuItem>
+                )}
+
+                {solutionsItem && (
+                  <NavigationMenuItem>
+                    <NavigationMenuLink asChild>
+                      <Link
+                        href={solutionsItem.href}
+                        className={cn(
+                          navLinkClass,
+                          isActive(pathname, solutionsItem.href) &&
+                            'text-foreground after:absolute after:inset-x-3 after:bottom-0.5 after:h-px after:bg-primary'
+                        )}
+                        aria-current={isActive(pathname, solutionsItem.href) ? 'page' : undefined}
+                      >
+                        {solutionsItem.label}
+                      </Link>
+                    </NavigationMenuLink>
                   </NavigationMenuItem>
                 )}
 
@@ -230,6 +249,21 @@ export function SiteHeader() {
                     </Link>
                   </SheetClose>
                 ))}
+
+                {solutionsItem && (
+                  <SheetClose asChild>
+                    <Link
+                      href={solutionsItem.href}
+                      className={cn(
+                        'mt-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                        isActive(pathname, solutionsItem.href) && 'bg-muted/80 text-foreground'
+                      )}
+                      aria-current={isActive(pathname, solutionsItem.href) ? 'page' : undefined}
+                    >
+                      {solutionsItem.label}
+                    </Link>
+                  </SheetClose>
+                )}
 
                 <SheetClose asChild>
                   <Link

@@ -2,14 +2,24 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { CtaSection } from '@/features/marketing/components/CtaSection'
+import { SITE, SITE_URL } from '@/lib/site'
 import { SOLUTIONS_PAGE } from './content'
 
+const title = 'Solutions That Deliver Results | Roku Management Consulting'
+const description =
+  'We bring deep expertise and a strong focus on results to help government and commercial organizations solve real operational problems.'
+
 export const metadata: Metadata = {
-  title: 'Solutions',
-  description:
-    'We bring deep expertise and a strong focus on results to help government and commercial organizations solve real operational problems.',
+  title: 'Solutions That Deliver Results',
+  description,
   alternates: { canonical: '/solutions' },
+  openGraph: {
+    type: 'website',
+    siteName: SITE.name,
+    title,
+    description,
+    url: `${SITE_URL}/solutions`,
+  },
 }
 
 const linkClass =
@@ -31,6 +41,17 @@ export default function SolutionsPage() {
           </h1>
           <div aria-hidden="true" className="gold-rule mt-5" />
           <p className="mt-5 text-base leading-7 text-muted-foreground">{SOLUTIONS_PAGE.intro}</p>
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">
+            Learn more{' '}
+            <Link href="/about" prefetch={false} className={linkClass}>
+              about Roku Management Consulting
+            </Link>
+            , or explore{' '}
+            <Link href="/services" prefetch={false} className={linkClass}>
+              all of our services
+            </Link>
+            .
+          </p>
         </div>
       </section>
 
@@ -97,14 +118,12 @@ export default function SolutionsPage() {
           <p className="mt-8">
             <Button asChild className="h-10 rounded-full px-5">
               <Link href="/contact" prefetch={false}>
-                Contact us
+                Contact Us
               </Link>
             </Button>
           </p>
         </div>
       </section>
-
-      <CtaSection />
     </>
   )
 }

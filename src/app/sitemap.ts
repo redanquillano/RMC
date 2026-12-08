@@ -4,7 +4,7 @@ import { SITE_URL } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
-  const staticRoutes = ['', '/about', '/services', '/careers', '/contact', '/privacy']
+  const staticRoutes = ['', '/about', '/solutions', '/services', '/careers', '/contact', '/privacy']
 
   return [
     ...staticRoutes.map((route) => ({

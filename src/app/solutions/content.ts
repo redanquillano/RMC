@@ -1,5 +1,5 @@
 export type SolutionRelatedService = {
-  /** Verbatim service name; linked to its Services page. */
+  /** Current service title; linked to its service detail page. */
   name: string
   slug: string
 }
@@ -7,11 +7,14 @@ export type SolutionRelatedService = {
 export type Solution = {
   heading: string
   body: string
-  /** Verbatim "Related services" line content; names are linked. */
+  /** Related services for this solution; names link to current service routes. */
   relatedServices: SolutionRelatedService[]
 }
 
-/** Verbatim content from the client-provided Solutions page document. */
+/**
+ * Approved content from the client-provided Solutions page document.
+ * Related-service titles follow the current service architecture.
+ */
 export const SOLUTIONS_PAGE = {
   title: 'Solutions That Deliver Results',
   intro:

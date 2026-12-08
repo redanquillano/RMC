@@ -30,7 +30,7 @@ test('Partnerships appears beside Careers in desktop navigation without duplicat
 
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
   const labels = (await nav.locator('a, button').allTextContents()).map((label) => label.trim())
-  expect(labels).toEqual(['About', 'Services', 'Careers', 'Partnerships'])
+  expect(labels).toEqual(['About', 'Services', 'Solutions', 'Careers', 'Partnerships'])
   expect(labels.filter((label) => label === 'Partnerships')).toHaveLength(1)
 
   const careersIndex = labels.indexOf('Careers')
